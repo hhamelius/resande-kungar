@@ -1,0 +1,19 @@
+# Rådata: hämtas från GitHub-releasen med etl/hamta_sdhk.sh
+etl/data/sdhk/
+
+# Genererat av etl/bygg_databas.py och prototype/karta/bygg_fristaende.py
+*.sqlite
+etl/karta_data.json
+prototype/karta/karta_data.json
+prototype/karta/resande_kungar.html
+
+# Verktyg och OS
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+target/
+.idea/
+.vscode/
+.DS_Store
+.env
