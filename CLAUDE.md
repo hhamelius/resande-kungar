@@ -1,0 +1,40 @@
+# CLAUDE.md – regler för agenter i detta repo
+
+Projektet visualiserar var medeltida svenska kungar befann sig, utifrån var de utfärdade brev. Läs `README.md` för mål och plan och `etl/README.md` för datamodellen och de antaganden som redan är godkända.
+
+## Språk
+
+Skriv på svenska: kommentarer, dokumentation, commit-meddelanden och PR-beskrivningar. Kod-identifierare följer den befintliga stilen (svenska namn utan å/ä/ö i databasen, t.ex. `datum_fran`, `sakerhet_ort`).
+
+## Grundprincip: spara aldrig påhittad precision
+
+Detta är projektets viktigaste regel och gäller alla lager (CSV, databas, API, frontend).
+
+- **Datum** lagras alltid som intervall (`datum_fran`–`datum_till`) plus `datum_precision` (`dag`, `manad`, `ar`, `intervall`). Ett brev daterat bara till ett år lagras som hela året, aldrig som en enskild dag.
+- **Platser** har nivå (`plats`, `socken`, `harad`, `landskap`, `oidentifierad`), identifieringsgrad (`säker`, `trolig`, `gissning`, `ej identifierad`) och osäkerhetsradie `radie_km`. En koordinat är en visningspunkt, inte en påstådd exakt plats.
+- **Säkerhet** anges separat för ort och koordinat.
+- **Mittpunkter** (av datumintervall eller områden) får räknas fram för visning, t.ex. för att ordna en resväg, men får aldrig sparas som om de vore data.
+- Hitta aldrig på värden som saknas i källan. Lämna fältet tomt och låt osäkerheten synas, i data och i gränssnittet (streckade resvägar, osäkerhetsområden).
+- Antaganden ska vara uttalade: skriv dem i en `anmarkning`/`kommentar` eller i README, och fråga ägaren innan nya antaganden görs om tolkning av källorna.
+
+## Data
+
+- De kurerade CSV-filerna i `etl/data/` och `etl/*.csv` är källdata som redigeras för hand. Skript får läsa dem men aldrig skriva om dem.
+- Rådatan från SDHK ligger inte i git. Den hämtas från GitHub-releasen med `etl/hamta_sdhk.sh`. Lägg aldrig in stora rådatafiler eller genererade filer (`*.sqlite`, `karta_data.json`, `resande_kungar.html`) i git.
+- Ny version av rådatan = ny release (`sdhk-ÅÅÅÅ-MM`) med `SHA256SUMS`, och skriptets standardversion uppdateras i en PR.
+- Huvudkällan (Strömbergs bok) finns bara tryckt. Kolumnen `stromberg_bok` anger om brevet finns i boken.
+
+## Arbetssätt
+
+- Alla ändringar sker via pull request mot `main`. Pusha aldrig direkt till `main`.
+- En PR gör en avgränsad sak. Beskriv vad och varför, och hur det är testat.
+- Bygg om och kontrollera innan PR: `cd etl && python3 bygg_databas.py` ska gå utan nya varningar, om inte varningen förklaras i PR:en.
+- Följ planen i README steg för steg. Börja inte på senare steg (t.ex. backend eller deploy) utan att ägaren bett om det.
+- Hemligheter (API-nycklar, SSH-nycklar, serveradresser) läggs bara som GitHub Secrets, aldrig i repot.
+
+## Ansvarsområden (kommande agenter)
+
+- **Backend och databas:** `db/`, `backend/`, `etl/`.
+- **Frontend:** `frontend/`.
+- API-kontraktet (OpenAPI, steg 4) är gränsen mellan dem. Ändringar i kontraktet görs i en egen PR som båda sidor anpassar sig till.
+- `prototype/` är referens och ska inte vidareutvecklas.

@@ -1,0 +1,28 @@
+sdhk_id,regent,datum_fran,datum_till,ort,ort_kalla,lat,lon,sakerhet,anmarkning,stromberg_bok
+627,Katarina och Birger jarl,1250-01-01,1250-12-31,,saknas,,,låg,"Utfärdat av ""K. regina"" och ""B. dux"". Daterat bara MCCL, utan ort.",okänt
+642,Katarina,1250-06-11,1250-06-11,Gudhem,"i brevet: ""Datum apud Guthem""",58.2548,13.5788,hög,,ja (stämmer med boken enligt Henrik)
+630,Valdemar och Birger jarl,1250-01-01,1250-12-31,,saknas,,,låg,Utan datering och ort.,okänt
+631,Valdemar,1250-01-01,1250-12-31,,saknas,,,låg,Endast kort referat; tidsbestämningen saknas.,okänt
+632,Valdemar,1250-01-01,1250-12-31,Linköping,"i brevet: ""Datum lincopie""",58.4109,15.6216,hög,,ja (stämmer med boken enligt Henrik)
+653,Valdemar,1251-01-17,1251-01-17,"Valla (troligen, Östergötland?)","i brevet: ""Datum Wallum""",58.398,15.575,medel,"""Datum Wallum"". Henrik: troligen Valla. Koordinaten är Valla vid Linköping, en gissning som passar med Linköping i april 1251; kontrollera. ""Regeringsår 1"".",ja (stämmer med boken enligt Henrik)
+654,Valdemar,1251-04-24,1251-04-24,Linköping,"i brevet: ""datum lincopie""",58.4109,15.6216,hög,,ja (stämmer med boken enligt Henrik)
+664,Valdemar och Birger jarl,1252-07-01,1252-07-31,Stockholm,"i brevet: ""Datum Stockholmiæ""",59.3251,18.0711,hög,,ja (stämmer med boken enligt Henrik)
+668,Valdemar,1252-10-02,1252-10-02,Torshälla,"i brevet: ""Datum thorsharchum""",59.4176,16.4747,hög,Birger jarl och ärkebiskopen närvarande. SDHK 669 och 670 är likalydande brev samma dag till Fjädrundaland och Attundaland.,ja (stämmer med boken enligt Henrik)
+824,Valdemar och Birger jarl,1264-01-01,1264-12-31,Kungs-Husby,"i brevet: ""Datum Husaby Trøgh""",59.537,17.297,hög (ort) / medel (koordinat),,ja (stämmer med boken enligt Henrik)
+867,Valdemar,1266-12-31,1266-12-31,Hagnäs,"i brevet: ""Datum hagnæs""",,,hög (ort) / koordinat saknas,Orten ej identifierad.,ja (stämmer med boken enligt Henrik)
+869,Valdemar,1267-01-09,1267-01-09,Lena,"i brevet: ""Datum Lenis""",,,hög (ort) / koordinat saknas,Oklart vilken Lena (Uppland eller Västergötland).,ja (stämmer med boken enligt Henrik)
+870,Valdemar,1267-04-01,1267-04-30,"Öninge (oidentifierad, troligen Västergötland)","i brevet: ""Datum uthynygni""",58.20,13.40,låg (koordinaten är en regionpunkt mitt i Västergötland),"Önningeby på Åland prövat och avfärdat. Brevet gäller Riseberga kloster i Närke. Texten har 1257, SDHK 1267.",ja (stämmer med boken enligt Henrik)
+888,Valdemar,1268-12-11,1268-12-11,Visingsö,"i brevet: ""Datum Wisinso""",58.04,14.33,hög,,ja (stämmer med boken enligt Henrik)
+891,Valdemar,1269-05-28,1269-05-28,Stockholm,"i brevet: ""Datum Stukhulmis""",59.3251,18.0711,hög,,ja (stämmer med boken enligt Henrik)
+898,Valdemar,1270-04-17,1270-04-17,,saknas,,,låg,Daterat men utan ort.,okänt
+901,Valdemar,1270-09-22,1270-09-22,Söderköping,"i brevet: ""Actum apud sudercopiam""",58.4806,16.3238,hög,,ja (stämmer med boken enligt Henrik)
+902,Valdemar,1270-12-14,1270-12-14,,saknas,,,låg,Daterat men utan ort. Till invånarna i Östbo.,okänt
+904,Valdemar,1271-03-29,1271-03-29,Ettak,"i brevet: ""Datum etæghi""",,,hög (ort) / koordinat saknas,Orten ej identifierad.,ja (stämmer med boken enligt Henrik)
+905,Valdemar,1271-04-06,1271-04-06,,saknas,,,låg,Daterat men utan ort.,okänt
+906,Valdemar,1271-04-10,1271-04-10,,saknas,,,låg,Daterat men utan ort.,okänt
+910,Valdemar,1271-09-01,1271-09-30,Stockholm,"i brevet: ""Datum Stockholmis""",59.3251,18.0711,hög,,ja (stämmer med boken enligt Henrik)
+917,Valdemar,1272-03-22,1272-03-22,Gälakvist,"i brevet: ""Actum Gielquist""",,,hög (ort) / koordinat saknas,Orten ej identifierad.,ja (stämmer med boken enligt Henrik)
+936,Valdemar,1274-03-06,1274-03-06,Sanda,"i brevet: ""Datum sandom""",,,hög (ort) / koordinat saknas,Oklart vilken Sanda.,ja (stämmer med boken enligt Henrik)
+963,Valdemar,1275-01-01,1275-12-31,,saknas,,,låg,Utan datering och ort.,okänt
+973,Valdemar,1275-02-05,1275-02-05,Fiholm,"i brevet: ""Datum fyæholm""",,,hög (ort) / koordinat saknas,Orten ej identifierad.,ja (stämmer med boken enligt Henrik)
+988,Valdemar,1275-12-12,1275-12-12,Lödöse,"i brevet: ""Datum Ledosum""",58.032,12.163,hög (ort) / medel (koordinat),,ja (stämmer med boken enligt Henrik)
