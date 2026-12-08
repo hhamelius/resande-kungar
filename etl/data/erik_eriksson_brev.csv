@@ -1,0 +1,13 @@
+sdhk_id,datum_fran,datum_till,ort,ort_kalla,lat,lon,sakerhet,mottagare_innehall,anmarkning,stromberg_bok
+432,1224-07-31,1224-07-31,Gåsinge (Södermanland),"i brevet: ""Datum autem gorsung""",59.09,17.37,hög (ort) / medel (koordinat),,"""gorsung"" = Gåsinge i Södermanland. ""Anno regni nostri secundo"". Koordinaten är Gåsinge kyrka (ungefärlig).","ja: Gåsinge, Södermanland, 31/7 1224"
+,1225-01-01,1225-12-31,Amnehärad (Västergötland),endast Strömberg,58.86,14.12,"medel (enligt boken, brevet ej hittat)",,"Finns inte i Språkbankens SDHK-text. Troligen ett brev som bara finns i Riksarkivets register. Ej att förväxla med SDHK 601 (Dimbo 1248, ställt till invånarna i Amnehärad). Koordinaten är Amnehärads kyrka (ungefärlig).",ja: Amnehärad 1225
+440,1225-08-14,1225-08-15,Fågelås (Västergötland),"i brevet: tinget i Esloryd och ""iuxta cimiterium ecclesie fuglas""",58.20,14.14,hög (ort) / medel (koordinat),Alvastra kloster: rågång vid Eslo,"Brevet är utfärdat av lagman Sigtrygg i Vartofta. Kungen var närvarande och bevittnar (""Ego ericus ... rex ss.""). Saknade utfärdandeort i Språkbankens ortfält men har ""Fågelås"" där.",ja: Fågelås 14-15/8 1225
+579,1246-11-04,1246-11-04,Götala,"i brevet: ""Datum gøtalie""",58.39,13.47,hög (ort) / medel (koordinat),,Kungsgården Götala vid Skara. Regeringsår 24.,ja: Götala 4/11 1246
+601,1248-01-01,1248-12-31,Dimbo,"i brevet: ""Datum Dimmu""",58.21,13.87,hög (ort) / medel (koordinat),Invånarna i Ammneherad och Visnum,Dimbo i Västergötland (nuv. Tidaholms kn).,ja: Dimbo 1248
+410,1222-01-01,1222-12-31,,saknas,,,låg,Skara biskop,Odaterat och utan ort (SDHK: 1222). 411 är svensk översättning av samma brev.,"nej, inte med i boken"
+412,1222-01-01,1222-12-31,,saknas,,,låg,,Odaterat och utan ort.,"nej, inte med i boken"
+413,1222-01-01,1222-12-31,,saknas,,,låg,Tvist om skogar,Odaterat och utan ort.,"nej, inte med i boken"
+414,1222-01-01,1222-12-31,,saknas,,,låg,Lagman W. och invånarna i Sutherbo: fiskerätt för Gudhem/Byarum/Nydala,Odaterat och utan ort.,"nej, inte med i boken"
+431,1224-06-03,1224-06-03,,saknas,,,låg,,Daterat 3 juni 1224 men utan ort.,"nej, inte med i boken"
+506,1236-01-01,1236-12-31,,saknas,,,låg,Nydala kloster: förlikning,Odaterat och utan ort.,"nej, inte med i boken"
+515,1238-01-01,1238-12-31,,saknas,,,låg,Förlikning (Värnamo-trakten),Odaterat och utan ort.,"nej, inte med i boken"

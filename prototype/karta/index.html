@@ -1,0 +1,394 @@
+<meta charset="utf-8">
+<title>Resande kungar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research tool for a historian
+   IDEA an atlas plate of the realm: itineraries drawn on the coastline, a time band beneath
+   PICTURE the map of Svealand/Götaland with each ruler's route between dated letters
+   COLOUR sea blue ground, pale land, one colour per dynasty (Sverker green, Erik red, Folkung blue)
+   TYPE Hanken Grotesk light large + Hanken Grotesk
+   LAYOUT laptop: map left 2/3, filters and letter list right; time band full width below. phone: title, map, controls, list */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8f9,#0c1a24);--ink:light-dark(#14202a,#e6edf2);--mute:light-dark(#5b6873,#93a3af);
+--sea:light-dark(#cfe0ea,#10283a);--land:light-dark(#fbfaf6,#1f2f3a);--coast:light-dark(#9fb4c2,#38505f);--lake:light-dark(#d9e7ef,#14304a);
+--line:light-dark(#dde3e8,#24384a);--panel:light-dark(#ffffff,#132532);
+--sverker:light-dark(#2e7d4f,#5cc98a);--erik:light-dark(#c0392b,#ff7a6b);--folk:light-dark(#2457c5,#7ea6ff);--other:light-dark(#8a5a00,#e0b050)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+header h1{font-weight:300;font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:420px;height:min(68vh,640px);background:var(--sea);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.spelinfo{position:absolute;top:12px;left:12px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:15px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.spelinfo b{font-variant-numeric:tabular-nums}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+aside{display:flex;flex-direction:column;gap:12px}
+h2{font-size:15px;font-weight:700;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;user-select:none;font-size:14px;background:transparent;color:var(--ink);font-family:inherit}
+.chip[aria-pressed=false]{opacity:.42}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.att{font:inherit;font-size:13px;color:var(--mute);margin:8px 0 4px;padding:0;border:0;background:none;cursor:pointer;display:block;text-align:left}
+.att:hover,.lank:hover{color:var(--ink);text-decoration:underline}
+.lank{font:inherit;font-size:13px;color:var(--mute);border:0;background:none;cursor:pointer;padding:4px 0}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.strip .rad{cursor:pointer}
+.strip .rad:hover rect.bg{fill:color-mix(in srgb,var(--ink) 7%,transparent)}
+label.row{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.time{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:4px}
+.time output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;font-size:20px}
+button.play{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;cursor:pointer;min-height:40px}
+.ranges{position:relative;height:40px}
+.ranges::before{content:"";position:absolute;left:9px;right:9px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line)}
+.ranges input{position:absolute;inset:0;width:100%;pointer-events:none;-webkit-appearance:none;appearance:none;background:none;margin:0}
+.ranges input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:28px;border-radius:4px;background:var(--ink);cursor:ew-resize}
+.ranges input::-moz-range-thumb{pointer-events:auto;width:18px;height:28px;border-radius:4px;background:var(--ink);border:0;cursor:ew-resize}
+.strip{position:relative;height:auto}
+.strip svg{width:100%;display:block}
+ol.list{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto;font-size:14px}
+ol.list li{padding:7px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;cursor:pointer}
+ol.list li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+ol.list .d{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+ol.list .s{grid-column:2;color:var(--mute);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend svg{vertical-align:middle}
+#info{min-height:60px;font-size:14px}
+#info b{font-size:16px}
+.note{font-size:13px;color:var(--mute)}
+.grm{display:inline-block;width:14px;height:14px;border-radius:50%;background:#e07b00;color:#fff;font-size:10px;font-weight:700;line-height:14px;text-align:center;vertical-align:1px}
+ul.grl{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+ul.grl li{padding:6px 0;border-top:1px solid var(--line);display:grid;gap:2px;cursor:pointer}
+ul.grl li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+ul.grl b{font-weight:600}ul.grl .s{color:var(--mute);font-size:13px}
+.gr-not{color:#b35f00}
+svg text{paint-order:stroke;stroke:var(--land);stroke-width:3px;font-size:12px;fill:var(--ink)}
+</style>
+
+<header class="band">
+  <h1>Resande kungar</h1>
+  <p id="sum">Laddar brev …</p>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="fig" id="fig"><svg id="map" role="img" aria-label="Karta över utfärdandeorter och resvägar"></svg><div class="spelinfo" id="spelinfo" hidden></div></div>
+      <div class="panel">
+        <div class="time">
+          <span style="display:flex;gap:12px;align-items:center"><button class="play" id="play">Spela</button><button class="lank" id="hela">Hela perioden</button></span>
+          <output id="span"></output>
+        </div>
+        <div class="ranges" id="ranges"><input type="range" id="r0" aria-label="Från år"><input type="range" id="r1" aria-label="Till år"></div>
+        <div class="strip" id="strip"></div>
+        <div class="legend">
+          <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="currentColor"/></svg> ort och koordinat säkra</span>
+          <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg> ungefärlig (socken, härad, trolig ort)</span>
+          <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg> ort gissad eller bara landskap</span>
+          <span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-dasharray="2 2"/></svg> osäkerhetsområde</span>
+          <span><svg width="26" height="10"><path d="M1 5h24" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></svg> resväg med osäker datering eller plats</span>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <div class="panel"><div class="phead"><h2>Regenter</h2><button class="lank" id="alla">Visa alla</button></div><div id="regs"></div><p class="note" style="margin:8px 0 0">Klicka för att visa bara en regent eller en ätt. Skift-klicka för att lägga till eller ta bort.</p></div>
+      <div class="panel"><h2>Säkerhet och källa</h2>
+        <label class="row"><input type="checkbox" id="bok"> Bara brev som Strömbergs bok bekräftar</label>
+        <label class="row"><input type="checkbox" id="exakt"> Bara dagdaterade brev</label>
+        <label class="row"><input type="checkbox" id="lag" checked> Visa gissade orter</label>
+      </div>
+      <div class="panel"><h2>Visning</h2>
+        <label class="row"><input type="checkbox" id="vag"> Visa resvägar</label>
+        <label class="row"><input type="checkbox" id="yta" checked> Visa osäkerhetsområden</label>
+        <label class="row"><input type="checkbox" id="gr" checked> <span><span class="grm">?</span> Markera orter att se över</span></label>
+      </div>
+      <div class="panel"><h2 id="grh">Att se över</h2><ul class="grl" id="grl"></ul></div>
+      <div class="panel" id="info"><span class="note">Klicka på en ort eller ett brev.</span></div>
+      <div class="panel"><h2 id="lh">Brev i perioden</h2><ol class="list" id="list"></ol></div>
+    </aside>
+  </div>
+  <p class="note">Prototyp. Data från resande_kungar.sqlite (byggd från regent-CSV:erna och SDHK). Kustlinje: Natural Earth (nutida, inte medeltida strandlinje).</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const år = d => +d.slice(0,4);
+const mitt = b => (Date.parse(b.datum_fran) + Date.parse(b.datum_till)) / 2;
+const fmtDatum = b => b.datum_precision === "dag" ? b.datum_fran : b.datum_precision === "ar" ? b.datum_fran.slice(0,4) : b.datum_precision === "manad" ? b.datum_fran.slice(0,7) : `${b.datum_fran} – ${b.datum_till}`;
+
+(window.INBAKAD_DATA ? Promise.resolve(window.INBAKAD_DATA) : Promise.all([fetch("geo.json").then(r=>r.json()), fetch("karta_data.json").then(r=>r.json())])).then(([geo, data]) => start(geo, data))
+  .catch(e => { document.getElementById("sum").textContent = "Kunde inte läsa data: " + e.message; });
+
+const NIVÅ = { plats: "exakt ort", socken: "socken", harad: "härad", landskap: "landskap", oidentifierad: "oidentifierad" };
+const ortOsäker = b => b.ort_niva === "landskap" || b.ort_identifiering === "gissning" || b.sakerhet_ort === "låg";
+const ortUngefär = b => !ortOsäker(b) && (b.ort_niva !== "plats" || b.ort_identifiering !== "säker" || (b.radie_km || 0) > 2 || b.sakerhet_koord !== "hög");
+function start(geo, data) {
+  const regMap = Object.fromEntries(data.regenter.map(r => [r.regent_id, r]));
+  // Skuggregent: flera regenter per ätt får olika nyanser via streckmönster i listan; färg per regent härleds från ätt + index
+  const perAtt = {};
+  data.regenter.forEach(r => { (perAtt[r.att] ||= []).push(r); });
+  const nyans = {}, räkn = {};
+  // Varje ätt har en färgfamilj; regenterna inom ätten får var sin nyans (mellantoner som syns i ljust och mörkt läge)
+  const FAMILJ = { sverker: ["#2f9e5b","#7cb342","#138a8a"], erik: ["#d64532","#e8893a","#b23a6e"], folk: ["#2f6fdc","#6a4fc9","#1f9bd1","#1a3f8f","#9c4fc9"], other: ["#9a7b2f","#7a7a7a"] };
+  const familj = att => att.startsWith("Sverker") ? "sverker" : att.startsWith("Erik") ? "erik" : att.startsWith("Folkung") ? "folk" : "other";
+  data.regenter.forEach(r => { const f = familj(r.att); nyans[r.regent_id] = räkn[f] = (räkn[f] ?? -1) + 1; });
+  const färg = id => { const r = regMap[id]; const f = FAMILJ[familj(r.att)]; return f[nyans[id] % f.length]; };
+
+  const minÅr = d3.min(data.brev, b => år(b.datum_fran)), maxÅr = d3.max(data.brev, b => år(b.datum_till));
+  const st = { regs: new Set(data.regenter.map(r => r.regent_id)), from: minÅr, to: maxÅr, vald: null };
+
+  // Regentknappar grupperade per ätt
+  document.getElementById("regs").innerHTML = Object.entries(perAtt).map(([att, rs]) =>
+    `<button class="att" data-att="${esc(att)}">${esc(att)}</button><div class="chips">${rs.map(r =>
+      `<button class="chip" aria-pressed="true" data-id="${esc(r.regent_id)}"><i style="background:${färg(r.regent_id)}"></i>${esc(r.namn)}${r.formellt_regent ? "" : ` <span class="note">(${esc(r.roll)})</span>`}</button>`).join("")}</div>`).join("");
+  const allaId = data.regenter.map(r => r.regent_id);
+  const synka = () => document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", st.regs.has(c.dataset.id)));
+  // välj(ids, [från, tillExklusive]?)
+  // Tidsfönstret följer de valda regenternas regeringstid (med ett års marginal)
+  const spann = ids => ids.length === allaId.length ? [minÅr, maxÅr + 1] :
+    [Math.max(minÅr, d3.min(ids, id => regMap[id].regering_fran) - 1), Math.min(maxÅr + 1, d3.max(ids, id => regMap[id].regering_till) + 2)];
+  const välj = ids => {
+    stoppaResa(); ids = [...ids]; st.regs = new Set(ids); synka(); knapp();
+    if (ids.length) { const [a, b] = spann(ids); r0.value = a; r1.value = b; läsTid(); } else rita();
+  };
+  const ensam = id => st.regs.size === 1 && st.regs.has(id);
+  document.querySelectorAll(".chip").forEach(c => c.onclick = e => {
+    const id = c.dataset.id;
+    if (e.shiftKey || e.metaKey || e.ctrlKey) { const n = new Set(st.regs); n.has(id) ? n.delete(id) : n.add(id); välj(n); }
+    else välj(ensam(id) ? allaId : [id]);
+  });
+  document.querySelectorAll(".att").forEach(b => b.onclick = () => välj(data.regenter.filter(r => r.att === b.dataset.att).map(r => r.regent_id)));
+  document.getElementById("alla").onclick = () => välj(allaId);
+  document.getElementById("hela").onclick = () => { r0.value = minÅr; r1.value = maxÅr + 1; läsTid(); };
+  // Tidslinjen: klick på en rad visar bara den regenten under dess regeringstid
+  document.getElementById("strip").onclick = e => {
+    const g = e.target.closest("[data-id]"); if (!g) return;
+    const id = g.dataset.id;
+    välj(ensam(id) ? allaId : [id]);
+  };
+  ["bok","exakt","lag","vag","yta","gr"].forEach(id => document.getElementById(id).onchange = rita);
+
+  const r0 = document.getElementById("r0"), r1 = document.getElementById("r1");
+  [r0, r1].forEach(r => { r.min = minÅr; r.max = maxÅr + 1; r.step = 1; });
+  r0.value = minÅr; r1.value = maxÅr + 1;
+  const läsTid = () => { let a = +r0.value, b = +r1.value; if (a > b) [a, b] = [b, a]; if (a === b) { if (b <= maxÅr) b++; else a--; } st.from = a; st.to = b - 1; rita(); };
+  r0.oninput = r1.oninput = läsTid;
+
+  // Uppspelning. En vald regent: resan ort för ort med ungefärlig tidsskala.
+  // Flera regenter: ett fönster om 5 år glider fram.
+  let spel = null;
+  const playBtn = document.getElementById("play");
+  function knapp() { playBtn.textContent = (spel && !spel.paus) ? "Pausa" : spel ? "Fortsätt" : st.regs.size === 1 ? "Spela resan" : "Spela resorna"; playBtn.disabled = !spel && st.regs.size === 0; }
+  playBtn.onclick = () => {
+    if (spel) { spel.paus = !spel.paus; return knapp(); }
+    if (st.regs.size) spelaResa(data.regenter.map(r => r.regent_id).filter(id => st.regs.has(id)));
+  };
+
+  // Karta
+  const svg = d3.select("#map"), g = svg.append("g");
+  const gLand = g.append("g"), gYta = g.append("g"), gVäg = g.append("g"), gPkt = g.append("g"), gSpel = g.append("g");
+  const placerade = data.brev.filter(b => b.lat != null);
+  const proj = d3.geoConicConformal().parallels([56, 62]).rotate([-15, 0]);
+  const zoom = d3.zoom().scaleExtent([0.6, 12]).on("zoom", e => { g.attr("transform", e.transform); gPkt.selectAll("circle").attr("r", 6 / e.transform.k).attr("stroke-width", 2 / e.transform.k); gPkt.selectAll("text").style("font-size", 12 / e.transform.k + "px").attr("dx", 9 / e.transform.k); gVäg.selectAll("path").attr("stroke-width", 2 / e.transform.k); });
+  svg.call(zoom);
+  const fig = document.getElementById("fig");
+  let path;
+  const ritaKarta = () => {
+    const W = fig.clientWidth, H = fig.clientHeight;
+    const pts = { type: "MultiPoint", coordinates: placerade.map(b => [b.lon, b.lat]) };
+    proj.fitExtent([[40, 40], [W - 40, H - 40]], pts);
+    proj.scale(proj.scale() * 0.8);  // lite luft runt orterna
+    const c = d3.geoCentroid(pts); proj.translate([W/2 - (proj(c)[0] - proj.translate()[0]), H/2 - (proj(c)[1] - proj.translate()[1])]);
+    path = d3.geoPath(proj);
+    gLand.selectAll("*").remove();
+    gLand.append("path").datum(geo.land).attr("d", path).attr("fill", "var(--land)").attr("stroke", "var(--coast)").attr("stroke-width", 0.8);
+    gLand.append("path").datum(geo.lakes).attr("d", path).attr("fill", "var(--lake)").attr("stroke", "var(--coast)").attr("stroke-width", 0.5);
+    rita();
+  };
+
+  const DAG = 864e5, BESÖK_MS = 900, MS_PER_DAG_VISTELSE = 15, MAX_MS = 3000, SAMMA_BESÖK_DAGAR = 60;
+  const årTal = t => 1970 + t / (365.2425 * DAG);
+  function resa(id) {
+    const bok = document.getElementById("bok").checked, exakt = document.getElementById("exakt").checked, lag = document.getElementById("lag").checked;
+    const bs = data.brev.filter(b => b.utfardare.includes(id) && b.lat != null && (!bok || b.stromberg === "ja")
+      && (!exakt || b.datum_precision === "dag") && (lag || !ortOsäker(b))).sort((a, b) => mitt(a) - mitt(b));
+    const steg = [];
+    // Ett besök = brev från samma ort i följd, högst SAMMA_BESÖK_DAGAR isär
+    for (const b of bs) { const s = steg[steg.length - 1], t = mitt(b);
+      if (s && s.ort === b.ort && t - s.tSlut <= SAMMA_BESÖK_DAGAR * DAG) { s.brev.push(b); s.tSlut = t; }
+      else steg.push({ id, ort: b.ort, lat: b.lat, lon: b.lon, brev: [b], t, tSlut: t }); }
+    return steg;
+  }
+  const vänta = ms => new Promise(res => { let kvar = ms, f = performance.now();
+    const tick = n => { if (!spel) return res(); if (!spel.paus) kvar -= n - f; f = n; kvar <= 0 ? res() : requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); });
+  function stoppaResa() { spel = null; gSpel.selectAll("*").interrupt().remove(); gVäg.attr("opacity", 1); gPkt.attr("opacity", 1); gYta.attr("opacity", 1); document.getElementById("spelinfo").hidden = true; sättHuvud(null); knapp(); }
+  // Resan spelas som en följd av besök. Alla orter tonas ned; orten lyser upp när regenten kommer
+  // och klingar av (KLINGA_MS) när han lämnat. Varje besök är lika långt (BESÖK_MS), utom när flera brev
+  // från samma ort ligger tätt (inom SAMMA_BESÖK_DAGAR): då förlängs besöket efter vistelsens längd.
+  const KLINGA_MS = 2500;
+  async function spelaResa(ids) {
+    const flera = ids.length > 1;
+    const steg = ids.flatMap(resa).sort((a, b) => a.t - b.t); if (!steg.length) return;
+    gSpel.selectAll("*").remove();
+    const k = () => d3.zoomTransform(svg.node()).k;
+    const info = document.getElementById("spelinfo"); info.hidden = false;
+    gVäg.attr("opacity", .1); gPkt.attr("opacity", .25); gYta.attr("opacity", .35);
+    const ljus = new Map(), förra = new Map(), besökt = new Set();
+    const förskj = Object.fromEntries(ids.map((id, i) => [id, (i - (ids.length - 1) / 2) * 8]));
+    spel = { paus: false }; knapp();
+    const egen = spel;
+    for (let i = 0; i < steg.length; i++) {
+      if (spel !== egen) return;
+      const s = steg[i], id = s.id, [x0, y] = proj([s.lon, s.lat]), x = x0 + (flera ? förskj[id] / k() : 0);
+      const b0 = s.brev[0], osäker = ortOsäker(b0), ck = id + "|" + s.lat + "," + s.lon;
+      besökt.add(s.ort);
+      let l = ljus.get(ck);
+      if (!l) {
+        l = gSpel.append("g").attr("opacity", 0);
+        l.append("circle").attr("cx", x).attr("cy", y).attr("r", 7 / k()).attr("fill", färg(id)).attr("stroke", "#fff").attr("stroke-width", 1.5 / k());
+        l.append("text").attr("x", x).attr("y", y).attr("dx", 10 / k()).attr("dy", 4 / k()).style("font-size", 13 / k() + "px").style("font-weight", 600);
+        ljus.set(ck, l);
+      }
+      l.select("text").text(s.ort.split(" (")[0]);
+      l.raise().interrupt().transition().duration(250).attr("opacity", osäker ? .6 : 1);
+      förra.set(id, l);
+      const antal = s.brev.length;
+      info.innerHTML = `${flera ? `<span style="color:${färg(id)}">●</span> ${esc(regMap[id].namn)}<br>` : ""}<b>${esc(fmtDatum(b0))}${antal > 1 ? " – " + esc(fmtDatum(s.brev[antal - 1])) : ""}</b> · ${esc(s.ort.split(" (")[0])}${antal > 1 ? ` · ${antal} brev` : ""}${osäker ? " · osäker ort" : ""}<br><span class="note">Besök ${i + 1} av ${steg.length}</span>`;
+      visa(s.ort, s.brev);
+      const n = steg[i + 1], tSlut = n ? Math.max(s.tSlut, Math.min(n.t, s.tSlut)) : s.tSlut;
+      const dur = Math.min(MAX_MS, BESÖK_MS + (s.tSlut - s.t) / DAG * MS_PER_DAG_VISTELSE);
+      await new Promise(res => { let gått = 0, f0 = performance.now();
+        const tick = nu => { if (spel !== egen) return res(); if (!spel.paus) gått += nu - f0; f0 = nu;
+          const u = Math.min(1, gått / dur); sättHuvud(s.t + (tSlut - s.t) * u);
+          u < 1 ? requestAnimationFrame(tick) : res(); };
+        requestAnimationFrame(tick); });
+      // besöket är slut: orten klingar av (tänds igen om nästa besök är på samma plats)
+      if (spel === egen) l.transition().duration(KLINGA_MS).ease(d3.easeCubicOut).attr("opacity", 0);
+    }
+    if (spel === egen) { spel = null; förra.forEach(f => f.transition().duration(KLINGA_MS).attr("opacity", 0)); [gPkt, gYta, gVäg].forEach(l => l.transition().delay(KLINGA_MS / 2).duration(KLINGA_MS).attr("opacity", 1)); knapp(); info.innerHTML += `<br><span class="note">Slut · ${besökt.size} orter</span>`; }
+  }
+  let remsaX = null;
+  function sättHuvud(t) {
+    const h = document.getElementById("spelhuvud"); if (!h || !remsaX) return;
+    if (t == null) return h.setAttribute("visibility", "hidden");
+    const xv = remsaX(årTal(t)); h.setAttribute("x1", xv); h.setAttribute("x2", xv); h.setAttribute("visibility", "visible");
+  }
+
+  function filtrera() {
+    const bok = document.getElementById("bok").checked, exakt = document.getElementById("exakt").checked, lag = document.getElementById("lag").checked;
+    return data.brev.filter(b => b.utfardare.some(id => st.regs.has(id))
+      && år(b.datum_till) >= st.from && år(b.datum_fran) <= st.to
+      && (!bok || b.stromberg === "ja") && (!exakt || b.datum_precision === "dag")
+      && (lag || !ortOsäker(b)));
+  }
+
+  function rita() {
+    if (!path) return;
+    const bs = filtrera();
+    document.getElementById("span").textContent = st.from === st.to ? st.from : `${st.from}–${st.to}`;
+    const påKarta = bs.filter(b => b.lat != null);
+    document.getElementById("sum").textContent = `${bs.length} brev i urvalet, ${påKarta.length} med plats på kartan. ${new Set(påKarta.map(b => b.ort)).size} orter.`;
+
+    // Resvägar: per regent, brev med koordinat i tidsordning
+    const k = d3.zoomTransform(svg.node()).k;
+    const vägar = [];
+    if (document.getElementById("vag").checked) for (const id of st.regs) {
+      const seq = påKarta.filter(b => b.utfardare.includes(id)).sort((a, b) => mitt(a) - mitt(b));
+      for (let i = 1; i < seq.length; i++) {
+        const a = seq[i-1], b = seq[i]; if (a.ort === b.ort) continue;
+        const osäker = a.datum_precision !== "dag" || b.datum_precision !== "dag" || ortOsäker(a) || ortOsäker(b) || a.ort_niva === "harad" || b.ort_niva === "harad";
+        vägar.push({ id, a, b, osäker });
+      }
+    }
+    gVäg.selectAll("path").data(vägar).join("path")
+      .attr("d", v => { const [x1,y1] = proj([v.a.lon, v.a.lat]), [x2,y2] = proj([v.b.lon, v.b.lat]); const mx = (x1+x2)/2 - (y2-y1)*0.15, my = (y1+y2)/2 + (x2-x1)*0.15; return `M${x1},${y1}Q${mx},${my} ${x2},${y2}`; })
+      .attr("fill", "none").attr("stroke", v => färg(v.id)).attr("stroke-width", 2 / k).attr("opacity", 0.75)
+      .attr("stroke-dasharray", v => v.osäker ? "5 4" : null).attr("vector-effect", "non-scaling-stroke");
+
+    // Punkter: en per ort och regent
+    const grupper = d3.groups(påKarta.flatMap(b => b.utfardare.filter(id => st.regs.has(id)).map(id => ({ id, b }))), d => d.b.ort + "|" + d.id);
+    const pkt = grupper.map(([key, xs], i) => {
+      const { id, b } = xs[0];
+      const sämst = xs.some(x => ortOsäker(x.b)) ? "låg" : xs.some(x => ortUngefär(x.b)) ? "medel" : "hög";
+      return { key, id, ort: b.ort, lat: b.lat, lon: b.lon, brev: xs.map(x => x.b), sämst };
+    });
+    // Osäkerhetsområden: cirkel med ortens radie, punkten är bara en visningsposition
+    const ytor = !document.getElementById("yta").checked ? [] : pkt.filter((p, i) => (p.brev[0].radie_km || 0) > 2 && pkt.findIndex(q => q.ort === p.ort) === i);
+    gYta.selectAll("path").data(ytor, p => p.ort).join("path")
+      .attr("d", p => path(d3.geoCircle().center([p.lon, p.lat]).radius(p.brev[0].radie_km / 111.32)()))
+      .attr("fill", p => färg(p.id)).attr("fill-opacity", p => p.sämst === "låg" ? 0.07 : 0.14)
+      .attr("stroke", p => färg(p.id)).attr("stroke-opacity", .6).attr("stroke-dasharray", "3 3").attr("vector-effect", "non-scaling-stroke");
+    // förskjut regenter på samma ort
+    const perOrt = d3.group(pkt, p => p.ort);
+    pkt.forEach(p => { const fl = perOrt.get(p.ort); const i = fl.indexOf(p); const [x, y] = proj([p.lon, p.lat]); p.x = x + (i - (fl.length-1)/2) * 9 / k; p.y = y; });
+    const sel = gPkt.selectAll("g.p").data(pkt, p => p.key).join(en => { const e = en.append("g").attr("class", "p").style("cursor", "pointer"); e.append("circle"); e.append("text"); const g = e.append("g").attr("class", "gr"); g.append("circle"); g.append("text"); return e; });
+    sel.attr("transform", p => `translate(${p.x},${p.y})`).on("click", (e, p) => visa(p.ort, p.brev));
+    sel.select("circle").attr("r", 6 / k).attr("stroke-width", 2 / k)
+      .attr("fill", p => p.sämst === "hög" ? färg(p.id) : "var(--land)").attr("stroke", p => färg(p.id))
+      .attr("stroke-dasharray", p => p.sämst === "låg" ? `${2/k} ${2/k}` : null);
+    sel.select("text").text(p => { const fl = perOrt.get(p.ort); return fl[fl.length-1] === p ? p.ort.split(" (")[0] : ""; })
+      .attr("dx", 9 / k).attr("dy", 4).style("font-size", 12 / k + "px");
+    // Markering: orter att se över (granska i orter.csv), en bricka per ort
+    const visaGr = document.getElementById("gr").checked;
+    const gr = sel.select("g.gr").attr("display", p => visaGr && p.brev[0].ort_granska && perOrt.get(p.ort)[0] === p ? null : "none")
+      .attr("transform", `translate(${-7 / k},${-8 / k})`);
+    if (visaGr) sel.filter(p => p.brev[0].ort_granska && perOrt.get(p.ort)[0] === p).raise();
+    gr.select("circle").attr("r", 6 / k).attr("fill", "#e07b00").attr("stroke", "#fff").attr("stroke-width", 1 / k);
+    gr.select("text").text("?").attr("text-anchor", "middle").attr("dy", 3.6 / k).attr("fill", "#fff")
+      .style("font-size", 10 / k + "px").style("font-weight", 700).style("pointer-events", "none");
+
+    // Lista
+    document.getElementById("lh").textContent = `Brev i perioden (${bs.length})`;
+    const list = document.getElementById("list");
+    list.innerHTML = bs.map((b, i) => `<li data-i="${i}"><span class="d">${esc(fmtDatum(b))}</span><span>${esc(b.ort || "utan ort")} · ${esc(b.utfardare.map(id => regMap[id].namn).join(" och "))}</span><span class="s">${b.sdhk_id ? "SDHK " + esc(b.sdhk_id) : "endast boken"} · bok: ${esc(b.stromberg)}${b.lat == null && b.ort ? " · koordinat saknas" : ""}</span></li>`).join("");
+    list.querySelectorAll("li").forEach(li => li.onclick = () => { const b = bs[+li.dataset.i]; visa(b.ort || "Utan ort", [b]); });
+
+    ritaRemsa(bs);
+    ritaGranska();
+  }
+
+  // Lista över orter att se över (alla brev, oberoende av filter)
+  function ritaGranska() {
+    const orter = d3.groups(data.brev.filter(b => b.ort_granska), b => b.ort).sort((a, b) => d3.ascending(a[0], b[0]));
+    document.getElementById("grh").textContent = `Att se över (${orter.length})`;
+    const ul = document.getElementById("grl");
+    ul.innerHTML = orter.map(([ort, bs], i) => `<li data-i="${i}"><span><b>${esc(ort)}</b>${bs[0].lat == null ? " · saknar plats" : ""}</span><span class="s">${esc(bs[0].ort_granska)}</span></li>`).join("");
+    ul.querySelectorAll("li").forEach(li => li.onclick = () => { const [ort, bs] = orter[+li.dataset.i]; visa(ort, bs); });
+  }
+
+  function visa(ort, brev) {
+    document.getElementById("info").innerHTML = `<b>${esc(ort)}</b>` + (brev[0] && brev[0].ort_granska ? `<p class="note gr-not" style="margin:6px 0 0"><span class="grm">?</span> Att se över: ${esc(brev[0].ort_granska)}</p>` : "") + brev.map(b => `<p style="margin:8px 0 0"><span class="d">${esc(fmtDatum(b))}</span> · ${esc(b.utfardare.map(id => regMap[id].namn).join(" och "))} · ${b.sdhk_id ? "SDHK " + esc(b.sdhk_id) : "endast boken"}<br><span class="note">Platsnivå: ${esc(NIVÅ[b.ort_niva] || "saknas")}${b.radie_km ? `, ±${esc(b.radie_km)} km` : ""}, identifiering: ${esc(b.ort_identifiering || "saknas")}. Ort: ${esc(b.sakerhet_ort)}, koordinat: ${esc(b.sakerhet_koord)}, bok: ${esc(b.stromberg)}. ${esc(b.ort_kalla || "")}${b.ort_kommentar ? ". " + esc(b.ort_kommentar) : ""}</span>${b.anmarkning ? `<br><span class="note">${esc(b.anmarkning)}</span>` : ""}</p>`).join("");
+  }
+
+  // Tidsremsa: en rad per regent, varje brev som en bock (ifyllt = har plats)
+  function ritaRemsa(bs) {
+    const el = document.getElementById("strip"), W = el.clientWidth;
+    const regs = data.regenter, rad = 22, H = regs.length * rad + 26, L = Math.min(150, W * 0.3);
+    const x = d3.scaleLinear([minÅr, maxÅr + 1], [L, W - 8]);
+    const rg = document.getElementById("ranges"); rg.style.marginLeft = (L - 9) + "px"; rg.style.marginRight = (8 - 9) + "px";
+    const ticks = x.ticks(W < 520 ? 4 : 10); remsaX = x;
+    el.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}">
+      <rect x="${x(st.from)}" y="0" width="${x(st.to + 1) - x(st.from)}" height="${H - 20}" fill="var(--ink)" opacity=".06"/>
+      ${ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}" stroke="var(--line)"/><text x="${x(t)}" y="${H-5}" text-anchor="middle" style="stroke:var(--bg)">${t}</text>`).join("")}
+      ${regs.map((r, i) => { const y = i * rad + 12, på = st.regs.has(r.regent_id); return `<g class="rad" data-id="${esc(r.regent_id)}" opacity="${på ? 1 : .35}"><title>${ensam(r.regent_id) ? "Visa alla" : "Visa bara " + esc(r.namn)}</title><rect class="bg" x="0" y="${y-rad/2}" width="${W}" height="${rad}" fill="transparent"/><rect x="${x(r.regering_fran)}" y="${y-5}" width="${x(r.regering_till+1) - x(r.regering_fran)}" height="10" fill="${färg(r.regent_id)}" opacity=".15" rx="2"/>
+        <text x="0" y="${y+4}" style="stroke:var(--bg);font-weight:${ensam(r.regent_id) ? 700 : 400}">${esc(r.namn)}</text>
+        ${data.brev.filter(b => b.utfardare.includes(r.regent_id)).map(b => { const x0 = x(år(b.datum_fran) + (Date.parse(b.datum_fran) % 31536000000)/31536000000*0), xm = x(new Date(mitt(b)).getUTCFullYear() + new Date(mitt(b)).getUTCMonth()/12); const inne = bs.includes(b);
+          return `<line x1="${xm}" x2="${xm}" y1="${y-7}" y2="${y+7}" stroke="${färg(r.regent_id)}" stroke-width="${b.lat != null ? 2.5 : 1}" opacity="${inne ? 1 : .25}"/>`; }).join("")}</g>`; }).join("")}
+      <line id="spelhuvud" y1="0" y2="${H - 20}" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>
+    </svg>`;
+  }
+
+  knapp();
+  new ResizeObserver(ritaKarta).observe(fig);
+  new ResizeObserver(() => rita()).observe(document.getElementById("strip"));
+}
+}
+</script>

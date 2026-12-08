@@ -1,0 +1,94 @@
+sdhk_id,datum_fran,datum_till,ort,ort_kalla,lat,lon,sakerhet,mottagare_innehall,anmarkning,stromberg_bok
+983,1275-07-22,1275-07-22,Uppsala,"i brevet: ""datum vpsalie""",59.8586,17.6389,hög,,Kan avse Gamla Uppsala.,okänt
+986,1275-10-05,1275-10-05,Linköping,"i brevet: ""Datum lincopie""",58.4109,15.6216,hög,,,okänt
+987,1275-10-06,1275-10-06,Linköping,"i brevet: ""Datum Lincopiæ""",58.4109,15.6216,hög,,,okänt
+989,1275-12-24,1275-12-24,Dåvö,"i brevet: ""Actum jn Daphø""",59.58,17.47,hög,,,okänt
+990,1275-12-31,1275-12-31,Dåvö,"i brevet: ""Datum dauø""",59.58,17.47,hög,,,okänt
+991,1276-01-01,1276-12-31,Aros (Uppsala eller Västerås),"i brevet: ""Datum Arusiæ""",59.8586,17.6389,medel,,,okänt
+998,1276-01-03,1276-01-03,Norrbyås,"i brevet: ""Datum in insula Nærboæas""",59.207,15.326,hög,,,okänt
+1000,1276-05-23,1276-05-23,Uppsala,"i brevet: ""Datum Östraros""",59.8586,17.6389,hög,,,okänt
+1001,1276-05-24,1276-05-24,Uppsala,"i brevet: ""Datum . Vpsalie""",59.8586,17.6389,hög,,Kan avse Gamla Uppsala.,okänt
+1002,1276-05-26,1276-05-26,Uppsala,"i brevet: ""Datum østraros""",59.8586,17.6389,hög,,,okänt
+1024,1277-11-25,1277-11-25,Varnhem,"i brevet: ""Datum warnem""",58.385,13.651,hög,,,okänt
+1043,1278-01-02,1278-01-02,Uppsala,"i brevet: ""Actum apud vpsaliam""",59.8586,17.6389,hög,,"""apud vpsaliam"" kan avse Gamla Uppsala.",okänt
+1045,1278-01-03,1278-01-03,Aros (Uppsala eller Västerås),"i brevet: ""Datum aros""",59.8586,17.6389,medel,,,okänt
+1046,1278-01-04,1278-01-04,Uppsala,"i brevet: ""Datum in østraaros""",59.8586,17.6389,hög,,"""in østraaros""; SDHK: Uppsala.",okänt
+1047,1278-01-22,1278-01-22,Örebro,"i brevet: ""Datum jn ørebro""",59.274,15.213,hög,,,okänt
+1049,1278-02-03,1278-02-03,,saknas,,,låg,,Daterat men utan ort.,okänt
+1054,1278-05-04,1278-05-04,Sanda,"i brevet: ""datum sandum""",57.7926,14.2522,hög,,,okänt
+1055,1278-06-01,1278-06-01,Örebro,"i brevet: ""Datum Øræbro""",59.274,15.213,hög,,,okänt
+1057,1278-06-25,1278-06-25,Stockholm,"i brevet: ""Datum stokholmis""",59.3251,18.0711,hög,,,okänt
+1059,1278-07-22,1278-07-22,Söderköping,"i brevet: ""Datum svdhurcopie""",58.4806,16.3238,hög,,,okänt
+1062,1278-08-22,1278-08-22,Stockholm,"i brevet: ""Datum stokholm""",59.3251,18.0711,hög,,,okänt
+1065,1278-12-21,1278-12-21,Jönköping (slottet),"i brevet: ""Datum in castro junakøpung""",57.783,14.163,hög,,,okänt
+1071,1279-01-01,1279-12-31,,saknas,,,låg,,Utan dagdatering och ort.,okänt
+1080,1279-03-05,1279-03-05,,saknas,,,låg,,Daterat men utan ort.,okänt
+1085,1279-05-15,1279-05-15,Alsnö,"i brevet: ""Datum apud alsnu""",59.362,17.520,hög,,,okänt
+1086,1279-05-15,1279-05-15,Alsnö,"i brevet: ""Datum alsnø""",59.362,17.520,hög,,,okänt
+1087,1279-05-15,1279-05-15,,saknas,,,låg,,Daterat men utan ort.,okänt
+1092,1279-06-09,1279-06-09,Sundby,"i brevet: ""Datum Sundby""",59.4478,16.6239,hög,,,okänt
+1094,1279-06-11,1279-06-11,Dåvö,"i brevet: ""Datum dafhø""",59.58,17.47,hög,,,okänt
+1096,1279-06-15,1279-06-15,Örebro,"i brevet: ""Actum øræbro""",59.274,15.213,hög,,,okänt
+1097,1279-06-15,1279-06-15,Örebro,"i brevet: ""Datum øræbro""",59.274,15.213,hög,,,okänt
+1104,1279-07-10,1279-07-10,Varnhem,"i brevet: ""Datum Vernehm""",58.385,13.651,hög,,,okänt
+1107,1279-08-25,1279-08-25,,saknas,,,låg,,Daterat men utan ort.,okänt
+1108,1279-08-26,1279-08-26,,saknas,,,låg,,Daterat men utan ort.,okänt
+1110,1279-09-17,1279-09-17,Söderköping,SDHK ortfält (orten står inte i dateringen),58.4806,16.3238,medel,,"Utfärdat av Werner Brunke; kungen var närvarande (""presente & consenciente domino nostro rege magno"").",okänt
+1114,1279-10-15,1279-10-15,Tälje,"i brevet: ""Datum Telys""",59.195,17.626,hög,,,okänt
+1124,1280-01-01,1280-12-31,,saknas,,,låg,,Utan dagdatering och ort.,okänt
+1125,1280-01-01,1280-12-31,,saknas,,,låg,,Utan dagdatering och ort.,okänt
+1136,1280-04-28,1280-04-28,Bjälbo,"i brevet: ""Datum Bielbo""",58.365,14.935,hög,,,okänt
+1139,1280-06-23,1280-06-23,Strängnäs,"i brevet: ""Datum strengnes""",59.377,17.031,hög,,,okänt
+1140,1280-06-29,1280-06-29,Kungs-Husby,"i brevet: ""Datum apud hosæbytrøgh""",59.537,17.297,hög,,,okänt
+1145,1280-07-16,1280-07-16,,saknas,,,låg,,Daterat men utan ort.,okänt
+1146,1280-07-25,1280-07-25,Stockholm,"i brevet: ""Datum stokholm""",59.3251,18.0711,hög,,,okänt
+1156,1280-09-26,1280-09-26,Alsnö,"i brevet: ""Scriptum alsno""",59.362,17.520,hög,,,okänt
+1166,1281-01-05,1281-01-05,Skara,"i brevet: ""Actum scaris""",58.386,13.438,hög,,,okänt
+1167,1281-01-27,1281-01-27,Sanda,"i brevet: ""Datum sandum in castro""",57.7926,14.2522,hög,,,okänt
+1168,1281-03-10,1281-03-10,,saknas,,,låg,,Daterat men utan ort.,okänt
+1169,1281-03-13,1281-03-13,Skänninge,"i brevet: ""actum . Skiæningie""",58.396,15.087,hög,,,okänt
+1171,1281-03-23,1281-03-23,Svenarum,"i brevet: ""Datum swethnarum""",57.50,14.53,hög,,,okänt
+1172,1281-04-10,1281-04-10,Ymseborg,"i brevet: ""Datum Wmpsæborgh""",58.63,14.13,hög,,,okänt
+1177,1281-06-28,1281-06-28,Nyköping,"i brevet: ""Actum . Nycopie""",58.753,17.008,hög,,,okänt
+1179,1281-07-13,1281-07-13,Alsnö,"i brevet: ""Datum alsnø""",59.362,17.520,hög,,,okänt
+1181,1281-07-29,1281-07-29,Söderköping,"i brevet: ""Datum sudurcopie""",58.4806,16.3238,hög,,,okänt
+1197,1281-12-29,1281-12-29,,saknas,,,låg,,Daterat men utan ort.,okänt
+1200,1282-01-01,1282-12-31,,saknas,,,låg,,Utan dagdatering och ort.,okänt
+1208,1282-05-18,1282-05-18,Skara,"i brevet: ""Datum scharis""",58.386,13.438,hög,,,okänt
+1211,1282-06-24,1282-06-24,Rugbyærghum (oidentifierad),"i brevet: ""Datum rugbyærghumh""",59.1960,14.8990,låg,,,okänt
+1219,1282-08-21,1282-08-21,Söderköping,"i brevet: ""Datum iuxta sudhercopiam""",58.4806,16.3238,hög,,,okänt
+1229,1282-11-23,1282-11-23,Kungs-Husby,"i brevet: ""Datum Høsebytrøgh""",59.537,17.297,hög,,,okänt
+1230,1282-12-07,1282-12-07,Kungs-Husby,"i brevet: ""Datum hosæbytrøgh""",59.537,17.297,hög,,,okänt
+1272,1284-05-18,1284-05-18,Alsnö,"i brevet: ""Datum Alsnø""",59.362,17.520,hög,,,okänt
+1282,1284-11-05,1284-11-05,Strängnäs,"i brevet: ""Datum strengenes""",59.377,17.031,hög,,,okänt
+1283,1284-12-16,1284-12-16,Örebro,"i brevet: ""Datum , øræbro""",59.274,15.213,hög,,,okänt
+1302,1285-02-22,1285-02-22,Skara,"i brevet: ""Actum skaris""",58.386,13.438,hög,,,okänt
+1307,1285-06-25,1285-06-25,Lödöse,"i brevet: ""Datum apud Lödhos""",58.032,12.163,hög,,,okänt
+1309,1285-07-03,1285-07-03,Gullbergs hed,"i brevet: ""Datum apud Gulbierehedh""",57.715,11.980,hög,,,okänt
+1314,1285-08-23,1285-08-23,Sundby,"i brevet: ""Datum Sundby""",59.4478,16.6239,hög,,,okänt
+1320,1285-10-31,1285-10-31,Kalmar,"i brevet: ""Actum Kalmarnie""",56.6634,16.3568,hög,,,okänt
+1321,1285-10-31,1285-10-31,Kalmar,"i brevet: ""Datum Kalmarnie""",56.6634,16.3568,hög,,,okänt
+1322,1285-10-31,1285-10-31,Kalmar,"i brevet: ""Actum Calmarie""",56.6634,16.3568,hög,,,okänt
+1341,1286-05-22,1286-05-22,Stockholm,"i brevet: ""Datum stokholmis""",59.3251,18.0711,hög,,,okänt
+1342,1286-05-25,1286-05-25,Stockholm,"i brevet: ""Datum stokholmis""",59.3251,18.0711,hög,,,okänt
+1349,1286-10-07,1286-10-07,Dåvö,"i brevet: ""Datum , Dafhø""",59.58,17.47,hög,,,okänt
+1350,1286-10-07,1286-10-07,Dåvö,"i brevet: ""actum Dafhø""",59.58,17.47,hög,,,okänt
+1351,1286-10-12,1286-10-12,Dåvö,"i brevet: ""Datum , Dawø""",59.58,17.47,hög,,,okänt
+1352,1286-10-13,1286-10-13,Dåvö,"i brevet: ""Datum Dawo""",59.58,17.47,hög,,,okänt
+1367,1287-03-19,1287-03-19,"Konungsberg (borg, oidentifierad)","i brevet: ""Datum in Castro Kononxbiergh""",59.4391,16.9362,låg,,,okänt
+1369,1287-03-19,1287-03-19,"Konungsberg (borg, oidentifierad)","i brevet: ""Datum in castro kononxbiærgh""",59.4391,16.9362,låg,,,okänt
+1371,1287-05-03,1287-05-03,Gälakvist,"i brevet: ""Datum gielquist""",58.3825,13.4417,hög,,,okänt
+1373,1287-05-12,1287-05-12,Visingsö,"i brevet: ""Datum . wisinxø""",58.04,14.33,hög,,,okänt
+1380,1287-07-29,1287-07-29,Söderköping,"i brevet: ""Datum Suthercopie""",58.4806,16.3238,hög,,,okänt
+1381,1287-08-04,1287-08-04,Uppsala,"i brevet: ""Datum wpsalie""",59.8586,17.6389,hög,,Kan avse Gamla Uppsala.,okänt
+1394,1288-01-01,1288-12-31,,saknas,,,låg,,Utan dagdatering och ort.,okänt
+1416,1288-08-14,1288-08-14,Stockholm,"i brevet: ""Datum , Stokholm""",59.3251,18.0711,hög,,,okänt
+1421,1288-09-11,1288-09-11,Stockholm,"i brevet: ""Datum . Stokholm""",59.3251,18.0711,hög,,,okänt
+1424,1288-09-17,1288-09-17,Alsnö,"i brevet: ""Datum , Alsnø""",59.362,17.520,hög,,,okänt
+1445,1289-03-29,1289-03-29,"Konungsberg (borg, oidentifierad)","i brevet: ""Datum kunnungxbergh""",59.4391,16.9362,låg,,"Texten har ""Octogesimo II°"" men SDHK anger 1289. Kontrollera årtalet.",okänt
+1450,1289-05-07,1289-05-07,Visingsö,"i brevet: ""datum wisinxø""",58.04,14.33,hög,,,okänt
+1454,1289-06-12,1289-06-12,,saknas,,,låg,,Daterat men utan ort.,okänt
+1458,1289-07-10,1289-07-10,Stockholm,"i brevet: ""Datum , Stockholm""",59.3251,18.0711,hög,,,okänt
+1468,1289-11-26,1289-11-26,Ettak,"i brevet: ""Datum Eteghi""",58.1064,13.9108,hög,,,okänt
+1482,1290-06-30,1290-06-30,Linköping,"i brevet: ""Datum Lincopie""",58.4109,15.6216,hög,,,okänt
+1494,1290-12-03,1290-12-03,Bjälbo,"i brevet: ""Datum . in Byalbo""",58.365,14.935,hög,,"Texten har ""Nonagesimo primo"" (1291) men SDHK anger 1290-12-03; Magnus dog 18/12 1290. Kontrollera.",okänt

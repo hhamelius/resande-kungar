@@ -1,0 +1,14 @@
+sdhk_id,utfardare,datum_fran,datum_till,ort,ort_kalla,lat,lon,sakerhet,anmarkning,stromberg_bok
+603,Birger jarl,1248-01-01,1248-12-31,,saknas,,,låg,Birger jarl var inte formellt regent. Utan datering och ort.,okänt
+604,Birger jarl,1248-01-01,1248-12-31,,saknas,,,låg,Birger jarl var inte formellt regent. Till invånarna i Östbo. Utan datering och ort.,okänt
+627,Katarina och Birger jarl,1250-01-01,1250-12-31,,saknas,,,låg,"Birger jarl var inte formellt regent. Gemensamt brev, finns även i katarina_valdemar_brev.csv.",okänt
+630,Valdemar och Birger jarl,1250-01-01,1250-12-31,,saknas,,,låg,"Birger jarl var inte formellt regent. Gemensamt brev, finns även i katarina_valdemar_brev.csv.",okänt
+664,Valdemar och Birger jarl,1252-07-01,1252-07-31,Stockholm,"i brevet: ""Datum Stockholmiæ""",59.3251,18.0711,hög,"Birger jarl var inte formellt regent. Gemensamt brev, finns även i katarina_valdemar_brev.csv.",okänt
+665,Birger jarl,1252-08-19,1252-08-19,Stockholm,"i brevet: ""Datum Stockholm""",59.3251,18.0711,hög,Birger jarl var inte formellt regent. Till invånarna i Attundaland. Ärkebiskopen närvarande.,okänt
+738,Birger jarl,1256-08-15,1256-08-15,Linköping,"i brevet: ""Datum Lynkoping""",58.4109,15.6216,hög,Birger jarl var inte formellt regent. Till Lübeck.,okänt
+799,Birger jarl,1261-07-20,1261-07-20,Tärnö,"i brevet: ""Datum apud Therno""",,,hög (ort) / koordinat saknas,Birger jarl var inte formellt regent. Till Hamburg. Orten ej identifierad.,okänt
+807,Birger jarl,1262-04-11,1262-04-11,"Öninge (oidentifierad, troligen Västergötland)","i brevet: ""Datum yninge""",58.20,13.40,låg (koordinaten är en regionpunkt mitt i Västergötland),"Birger jarl var inte formellt regent. Önningeby på Åland prövat och avfärdat. Brevet gäller en gåva till Alvastra kloster av Ulvhild från ""barestad"", gjord i jarlens närvaro. Det talar för en plats i Götaland snarare än Åland.",okänt
+817,Birger jarl,1263-04-09,1263-04-09,Framestad,"i brevet: ""Datum apud framestade""",,,hög (ort) / koordinat saknas,Birger jarl var inte formellt regent. Orten ej identifierad.,okänt
+824,Valdemar och Birger jarl,1264-01-01,1264-12-31,Kungs-Husby,"i brevet: ""Datum Husaby Trøgh""",59.537,17.297,hög (ort) / medel (koordinat),"Birger jarl var inte formellt regent. Gemensamt brev, finns även i katarina_valdemar_brev.csv.",okänt
+832,Birger jarl,1265-01-01,1265-12-31,,saknas,,,låg,"Birger jarl var inte formellt regent. Daterat MCCLXV, utan ort.",okänt
+860,Birger jarl,1266-07-16,1266-07-16,Kalmar,"i brevet: ""Datum apud Carmarniam""",56.6634,16.3568,hög,Birger jarl var inte formellt regent. Kort före hans död (okt 1266).,okänt

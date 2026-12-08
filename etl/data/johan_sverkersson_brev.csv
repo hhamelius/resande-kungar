@@ -1,0 +1,8 @@
+sdhk_id,datum_fran,datum_till,ort,ort_kalla,lat,lon,sakerhet,mottagare_innehall,anmarkning,stromberg_bok
+369,1219-01-01,1219-12-31,Linköping,"i brevet: ""Datum autem Lyncopye""",58.4109,15.6216,hög,Biskop Karl av Linköping: gården Fiatasund,"Utfärdat på kröningsdagen (""in die coronacionis"") år 1219. Exakt dag okänd.",ja: Östergötland 1219
+371,1219-01-01,1219-12-31,Linköping,härledd: utfärdat på kröningsdagen som 369,58.4109,15.6216,medel,Nydala kloster: fiskerätt i Skedina,"""in die intronizacionis nostre"" 1219. Orten står inte i brevet.","nej, inte med i boken"
+372,1219-01-01,1219-12-31,Linköping,härledd: utfärdat på kröningsdagen som 369,58.4109,15.6216,medel,Biskop Bengt av Skara och rikets biskopar: kyrkans gods fria från kunglig skatt,"Kröningsdagen 1219. Orten står inte i brevet. SDHK 373 och 374 är senare svenska översättningar av samma brev, räkna dem inte som egna resor.","nej, inte med i boken"
+378,1220-01-01,1220-12-31,Riseberga,"i brevet: ""Datum autem in rysabyerh""",59.1960,14.8990,hög,Riseberga kloster: gods i Sveaboda,Anno regni nostri IIII. Koordinaten är klosterruinen (ungefärlig).,ja: Närke 1220
+342,1216-01-01,1222-12-31,,saknas,,,låg,Vreta kloster: byn Kimstad återställs,Odaterat och utan ort. SDHK anger 1216 som schablon; troligen när som helst under regeringen 1216–1222.,"nej, inte med i boken"
+343,1216-01-01,1222-12-31,,saknas,,,låg,Gudhems kloster: kungens gods i Gudhem,Odaterat och utan ort.,"nej, inte med i boken"
+349,1216-01-01,1222-12-31,,saknas,,,låg,Nunnekloster (oklart vilket): bekräftar kung Eriks gåvor; Stigamo,Odaterat och utan ort. Texten är en senare avskrift.,"nej, inte med i boken"

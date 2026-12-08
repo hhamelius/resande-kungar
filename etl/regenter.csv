@@ -1,0 +1,12 @@
+regent_id,namn,alias,roll,formellt_regent,att,regering_fran,regering_till,kallfil,anmarkning
+johan_sverkersson,Johan Sverkersson,Johan,kung,ja,Sverkerska ätten,1216,1222,johan_sverkersson_brev.csv,
+erik_eriksson,Erik Eriksson,Erik,kung,ja,Erikska ätten,1222,1250,erik_eriksson_brev.csv,Avsatt 1229–1234 (Knut Långe).
+knut_lange,Knut Långe,Knut,kung,ja,Erikska ätten (osäkert),1229,1234,knut_lange_brev.csv,ANTAGANDE: ättetillhörigheten är omdiskuterad.
+katarina_sunesdotter,Katarina Sunesdotter,Katarina,drottning,nej,Erikska ätten (genom gifte),1243,1250,,ANTAGANDE: Erik Erikssons drottning (Sverkersk härkomst). Brev i katarina_valdemar_brev.csv.
+valdemar_birgersson,Valdemar Birgersson,Valdemar,kung,ja,Folkungaätten (Bjälboätten),1250,1275,katarina_valdemar_brev.csv,
+birger_jarl,Birger jarl,Birger,jarl,nej,Folkungaätten (Bjälboätten),1248,1266,birger_jarl_brev.csv,Jarl och faktisk makthavare men inte formellt regent.
+magnus_ladulas,Magnus Ladulås,Magnus,kung,ja,Folkungaätten (Bjälboätten),1275,1290,magnus_ladulas_brev.csv,
+birger_magnusson,Birger Magnusson,Birger Magnusson,kung,ja,Folkungaätten (Bjälboätten),1290,1318,birger_magnusson_brev.csv,Omyndig till 1298 (förmyndarstyre under Torgils Knutsson); avsatt 1318.
+torgils_knutsson,Torgils Knutsson,Torgils,förmyndare och marsk,nej,Torgils Knutssons ätt,1290,1306,torgils_knutsson_brev.csv,Riksmarsk och förmyndare för Birger Magnusson; ej formellt regent. Avrättad 1306.
+hertig_erik,Erik Magnusson,Hertig Erik,hertig,nej,Folkungaätten (Bjälboätten),1302,1318,hertigarna_brev.csv,Hertig av Södermanland m.m.; Birger Magnussons bror och motståndare. Ej formellt regent. Död 1318 (Nyköpings gästabud).
+hertig_valdemar,Valdemar Magnusson,Hertig Valdemar,hertig,nej,Folkungaätten (Bjälboätten),1302,1318,hertigarna_brev.csv,Hertig av Finland; Birger Magnussons bror och motståndare. Ej formellt regent. Död 1318 (Nyköpings gästabud).

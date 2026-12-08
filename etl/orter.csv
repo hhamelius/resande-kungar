@@ -1,0 +1,85 @@
+ort,niva,identifiering,radie_km,lat,lon,granska,kommentar
+Linköping,plats,säker,1,,,,Staden
+Stockholm,plats,säker,1,,,,Staden
+Kalmar,plats,säker,1,,,,Staden
+Söderköping,plats,säker,1,,,,Staden
+Torshälla,plats,säker,1,,,,Orten
+Gudhem,plats,säker,1,,,,Klostret
+Riseberga,plats,säker,1,,,,Klosterruinen (ungefärlig)
+Lödöse,plats,säker,2,,,,Medeltida staden (ungefärlig)
+Götala,plats,säker,3,,,,Kungsgården vid Skara; exakt läge ungefärligt
+Visingsö,plats,säker,5,,,,Ön; kungsgården Näs på södra delen
+Gåsinge (Södermanland),socken,säker,3,,,,Koordinaten är kyrkan
+Fågelås (Västergötland),socken,säker,4,,,,Tinget vid Esloryd/Fågelås kyrkogård; koordinaten ungefärlig
+Dimbo,socken,säker,3,,,,Dimbo i Tidaholms kn
+Kungs-Husby,socken,säker,3,,,,Husaby i Trögd
+Amnehärad (Västergötland),harad,säker,15,,,,Hela häradet; koordinaten är kyrkan
+"Valla (troligen, Östergötland?)",plats,trolig,5,,,,Henriks gissning: Valla vid Linköping
+"Öninge (oidentifierad, troligen Västergötland)",landskap,gissning,80,,,Bara landskapet (Västergötland) antaget.,Bara landskapet antaget; punkten är mitt i Västergötland
+Tärnö,plats,gissning,1,58.875,16.7467,,Henrik 2026-12-02 (gissning): Tärnö utanför Nyköping (58°52′30″N 16°44′48″Ö). Gården är belagd först 1303
+Framestad,plats,trolig,1,58.235,12.6692,,"Henrik 2026-12-02: avser troligen Främmestad, Västergötland (58°14′6″N 12°40′9″Ö). Brevet rör gråbrödraklostret i Skara"
+Hagnäs,landskap,gissning,80,58.20,13.40,Bara landskapet (Västergötland) antaget.,"Henrik 2026-12-02: troligen Västergötland, stor osäkerhet. Punkten är regionpunkt mitt i Västergötland (som Öninge). Valdemars skyddsbrev för Gudhem 31/12 1266. Hagnäs i Finland prövat och avfärdat"
+Lena,socken,trolig,3,58.0186,12.6307,Västergötland eller Uppland?,"Henrik 2026-12-02: troligen Lena i Västergötland (två Gudhemsbrev 867/869 nio dagar isär). Koordinat = nya kyrkan ca 1850 (58°1′6.78″N 12°37′50.41″Ö); medeltida kyrkan kan ha legat i närheten. Emot: kyrkoherdelängden går inte så långt tillbaka, vilket Lena i Uppland gör. Uppland ej uteslutet"
+Ettak,plats,säker,1,58.1064,13.9108,,"Henrik 2026-12-02: Ettak i Västergötland (58°6′23″N 13°54′39″Ö), kungsgård, högst troligt"
+Gälakvist,plats,säker,1,58.3825,13.4417,,Henrik 2026-12-02: före detta kunglig borg i Västergötland (58°22′57″N 13°26′30″Ö)
+Sanda,plats,gissning,1,57.7926,14.2522,,"Henrik 2026-12-02 (gissning): Sanda, före detta kyrka i Jönköping (57°47′33.5″N 14°15′08″Ö)"
+Fiholm,plats,trolig,2,59.4892,16.3656,,Henrik 2026-12-02: troligen Fiholm i Västmanland (59°29′21″N 16°21′56″Ö)
+Uppsala,plats,trolig,5,59.8586,17.6389,,"Magnus Ladulås-uttaget: ""vpsalie""/""Östra Aros"". Punkten är dagens Uppsala (Östra Aros); ""vpsalie"" kan ibland avse Gamla Uppsala (ca 5 km norrut)"
+Aros (Uppsala eller Västerås),plats,gissning,5,59.8586,17.6389,Östra eller Västra Aros?,"Henrik 2026-12-02: tolkas som Östra Aros (Uppsala) med osäkerhet. Ensamt ""Aros"" 1276–1280 tolkas av SDHK som Östra Aros (SDHK 999, 1009, 1015, 1134); inga kungliga brev från Västerås 1275–1318. Västerås ej uteslutet"
+Dåvö,plats,trolig,3,59.58,17.47,Placeringen (Kalmar sn) kommer från uttaget och är inte källbelagd; jämför med Dåvö norr om Kungs-Husby.,"Kungsgården Dåvö i Uppland (Kalmar sn, nära Bålsta); koordinaten ungefärlig"
+Norrbyås,socken,säker,4,59.207,15.326,,"""in insula Nærboæas"", Norrbyås i Närke"
+Varnhem,plats,säker,1,58.385,13.651,,Klostret
+Örebro,plats,säker,1,59.274,15.213,,Staden/borgen
+Jönköping (slottet),plats,säker,1,57.783,14.163,,"""in castro junakøpung""; koordinaten ungefärlig"
+Alsnö,plats,säker,1,59.362,17.520,,Alsnö hus på Adelsö
+Sundby,plats,gissning,1,59.4478,16.6239,Sundbyholm eller annat Sundby?,"Henrik 2026-12-02: troligen Sundbyholm vid Mälaren (namn med senare tillagd ändelse -holm). Koordinat 59°26′52″N 16°37′26″Ö (Henrik). Passar 1279: Sundby 9/6 → Dåvö 11/6 (ca 5–6 mil över Mälaren) → Örebro 15/6. Alternativ: Stora Sundby vid Hjälmaren (59°16′13″N 16°07′35″Ö), snävt till Dåvö. Många Sundby"
+Tälje,plats,trolig,3,59.195,17.626,Södertälje eller Norrtälje?,"""Telys"": troligen Södertälje; Norrtälje ej uteslutet"
+Bjälbo,socken,säker,2,58.365,14.935,,Ättens stamgods i Östergötland; koordinaten är kyrkan
+Strängnäs,plats,säker,1,59.377,17.031,,Staden
+Skara,plats,säker,1,58.386,13.438,,Staden
+Skänninge,plats,säker,1,58.396,15.087,,Staden
+Svenarum,socken,trolig,5,57.50,14.53,,"""swethnarum""; Svenarum i Småland, koordinaten ungefärlig"
+Ymseborg,plats,trolig,3,58.63,14.13,,"""Wmpsæborgh""; borgen vid sjön Ymsen, Västergötland; koordinaten ungefärlig"
+Nyköping,plats,säker,1,58.753,17.008,,Staden/borgen
+Rugbyærghum (oidentifierad),plats,gissning,1,59.1960,14.8990,Riseberga-tolkningen (felläsning) är osäker.,"Henrik 2026-12-02: osäkert Riseberga. ""rugbyærghumh"" har samma efterled som ""rysæbyærgh"" (Riseberga) i samma brev, som gäller Riseberganunnorna; trolig felläsning/avskriftsfel. Passar resvägen Skara 18/5 – Söderköping 21/8 1282. Alternativ (bortfallet n, ""Rungbyærghum"") ger ingen ort"
+Gullbergs hed,plats,trolig,3,57.715,11.980,,"""apud Gulbierehedh""; Gullbergs hed vid Göta älvs mynning (dagens Göteborg)"
+"Konungsberg (borg, oidentifierad)",plats,trolig,1,59.4391,16.9362,"Strängnäs eller en borg i Västergötland? SDHK 1445: 1282 i texten, 1289 i SDHK.","Henrik 2026-12-02: Kungsberg vid Strängnäs (59°26′20.9″N 16°56′10.2″Ö). Stöd: SDHK 2708 (1315) ""in strengenes iuxta konungxbiærgh"", SDHK 19053 (1418). Reservation: 1367/1369 gäller Gudhem och kungen ""venientes"" till undersökningen, vilket kan tala för Västergötland. Kungsberga i Färentuna och Konungsberg vid Stockholm (SDHK 9992) också nämnda. SDHK 1445 har ""Octogesimo II"" (1282) i texten men dateras 1289"
+Kalmar (osäker),plats,trolig,1,56.6634,16.3568,Staden Kalmar eller Kalmar socken i Uppland?,"Henrik 2026-12-02: bara för SDHK 860 (Birger jarl 1266, ""apud Carmarniam""). Troligen staden Kalmar (latinsk namnform), men gåvan rör Karleby i Strängnäs stift och rikets prelater var närvarande, så Kalmar socken i Uppland är ett alternativ. Magnus Kalmarbrev 1285 (SDHK 1320–1322) är säkert staden"
+Stegeborg,plats,säker,1,58.433,16.589,,Borgen vid Slätbaken
+Sävsund,plats,gissning,10,58.70,17.15,Var låg kungen/flottan 1296? Henrik söker uppgifter om Birger och flottan. Koordinaten är ungefärlig.,"Henrik 2026-12-02 (gissning): sundet Sävsund utanför Nyköping; ingen kungsgård där, kungen kan ha legat för ankar med flottan. Båda breven (SDHK 1707 Vreta, 1711 Riseberga) har en klausul om att bygga och laga skepp till kungens ledungsflotta, som inte finns i något annat SDHK-brev. Koordinaten är Claudes ungefärliga punkt i farvattnet utanför Nyköping"
+Rackeby,socken,säker,3,58.565,13.100,,"""Datum Rakkaby"", Rackeby i Kålland, Västergötland; koordinaten är kyrkan (ungefärlig)"
+Vad (Västergötland),socken,trolig,5,58.47,13.97,,"""apud ecclesiam Wadh jn væstgocia""; troligen Vads socken vid Skövde, koordinaten ungefärlig"
+Tynnelsö,plats,säker,1,59.309,17.131,,Biskopsgården på Tynnelsö i Mälaren
+Jönköping,plats,säker,1,57.783,14.161,,Staden
+"Horn (Svärta, vid Nyköping)",plats,trolig,3,58.853,17.133,,"""apud swertohorn, prope Nycopiam""; koordinaten är Svärta kyrka (ungefärlig)"
+Vadstena,plats,säker,1,58.448,14.890,,Kungsgården/orten
+Viborg (Danmark),plats,säker,1,56.451,9.402,,"""vibergis jn juscia"" = Viborg på Jylland"
+Helsingör (Danmark),plats,säker,1,56.036,12.611,,Staden
+"Averby (Bo sn, Närke)",socken,trolig,4,59.13,15.07,,"""Datum afræ""; Averby i Bo socken, Närke (SDHK). Koordinaten ungefärlig"
+Säm,socken,trolig,5,57.85,13.47,,"""Datum Sääm""; troligen Säm i Västergötland, koordinaten ungefärlig"
+Påtorp,oidentifierad,gissning,45,57.90,14.17,Oidentifierad; troligen längs vägen Säm–Jönköping–Sommen (Henrik).,"""Datum pafwæthørp"" 1307 (SDHK 2179); Bo Nilsson får hertigarnas del i Blåvik (vid Sommen). Hertigarna var i Säm 8 jan. Henrik 2026-12-03: gården oidentifierad, troligen mellan Säm och Jönköping eller mellan Jönköping och Sommen. Cirkeln (mitt norr om Jönköping, 45 km) täcker hela sträckan; punkten är bara visningsposition"
+Hammarhem,oidentifierad,ej identifierad,,,,"Oidentifierad, saknar plats.","""Datum Hambrheem"" 1307; ej identifierad"
+Ekolsund,plats,säker,1,59.645,17.360,,Kungsgården Ekolsund i Uppland
+Sko,plats,trolig,2,59.703,17.621,,"""Datum Sko""; troligen Sko (Skokloster) i Uppland"
+Helgö,plats,trolig,1,59.2828,17.6636,,"""Datum Hælghøø"" 1307 (SDHK 2203) och Magnus Ladulås 1283 (SDHK 1243). Henrik 2026-12-03 (mycket trolig): Helgö i Mälaren (Ekerö), där Kaggeholm ligger. Jfr gården Helgö som pantsattes till Sko kloster 1287 (SDHK 1386); hertigarna var vid Sko tio dagar före. Kaggeholm fanns etablerat under sent 1200-tal (Henrik); koordinaten 59°16′58″N 17°39′49″Ö är Kaggeholm"
+Monäs,landskap,gissning,60,58.35,15.60,Oidentifierad; bara landskapet (Östergötland) antaget.,"""Datum Moonæs"" 1307 (SDHK 2207). Hertigarnas egen gård (""curia nostra""), pantsatt till Vreta kloster i oktober 1307 (SDHK 2219, utfärdat i Hårstorp vid Motala). Henrik 2026-12-03: troligen Östergötland, gården oidentifierad. Punkten är landskapets mitt"
+Hårstorp,socken,trolig,6,58.538,15.037,,"""Datum Haroksthorp"" 1307 (SDHK 2219). Henrik 2026-12-03 (trolig): Hårstorp i Motala socken, Askahärad, Östergötland; jfr SDHK 9394 (1369) ""Harokxtorp ... j Motala sokn j Askahæreth"" och SDHK 1725 (1296), där Haroxtorp med kvarnar i Motala tillhör drotsen Abjörn Sixtenssons hustru. Punkten är Motala kyrka, gårdens läge okänt"
+"Åby (Tossene, Bohuslän)",plats,trolig,3,58.47,11.42,,"""Datum aby""; Åby i Tossene socken enligt SDHK, koordinaten ungefärlig"
+Kungsåra,socken,säker,3,59.565,16.737,,Kungsåra i Västmanland (SDHK); orten står inte i dateringen
+Skärkind,socken,säker,3,58.555,15.97,,"""Datum skierkind""; koordinaten ungefärlig"
+Salsta,plats,säker,1,60.100,17.730,,Salsta i Uppland
+Sigtuna,plats,säker,1,59.617,17.723,,Staden
+Skärf,socken,gissning,3,58.4075,13.6050,Skärv i Västergötland är Henriks tolkning; skatteordern gällde Tiundaland och Attundaland (Uppland).,"""Datum skiærff"" 1309 (SDHK 2317). Henrik 2026-12-03 (gissning): Skärv i Västergötland, 58°24′27″N 13°36′18″Ö. Brevet är en skatteorder till Tiundaland och Attundaland i Uppland; föregående brev är från Sigtuna 10 nov, nästa från Örebro 9 feb 1310"
+Hof,socken,gissning,8,58.39,14.85,,"""Datum Hof"" 1310 (SDHK 2346). Henrik 2026-12-03 (gissning): Hovs socken vid Vadstena, Östergötland; jfr ""Hof sokn"" i SDHK 10578 och 10588 (1374). Namnet är vanligt. Koordinaten är ungefärlig"
+Svartsjö,plats,säker,1,59.390,17.720,,Kungsgården Svartsjö på Färingsö
+Norby,oidentifierad,ej identifierad,,,,"Oidentifierad, saknar plats.","""apud villam norby"" 1311; många Norby, ej identifierad"
+Klosterholmen (Västerås),plats,trolig,2,59.61,16.54,,"""Holmum apud arosiam""; koordinaten ungefärlig"
+Lübeck,plats,säker,1,53.866,10.686,,Staden
+Marstrand,plats,säker,1,57.886,11.583,,"""Datum Malstrand"""
+Kolding (Danmark),plats,säker,1,55.490,9.472,,"""in villa Kaldyng"""
+Oslo (Norge),plats,säker,1,59.908,10.760,,"""Datum Assloye"""
+Kållandsö,socken,säker,6,58.67,13.17,,"""apud Jnsulam Qwaldensøø""; ön, koordinaten ungefärlig"
+Vreta,plats,säker,1,58.488,15.510,,Vreta kloster
+Aranäs,plats,säker,3,57.483,12.050,Koordinaten är Claudes ungefärliga punkt för borgen vid Kungsbacka; kontrollera.,"Aranäs borg vid Kungsbacka (Halland, då norskt/danskt). SDHK 2059"
+Herrevads kloster,plats,säker,3,56.083,13.200,Koordinaten är Claudes ungefärliga punkt; kontrollera.,Cistercienserklostret Herrevad i Skåne (då danskt). SDHK 2118
+Helsingborg,plats,säker,1,56.046,12.694,,"Staden (då dansk). Freden i Helsingborg 1310, SDHK 2376"
