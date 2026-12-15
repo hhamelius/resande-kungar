@@ -120,8 +120,9 @@ def main():
                 ruler_ids = []
                 for issuer_name in re.split(r"\s+och\s+", issuer_names):
                     ruler_id = ruler_by_alias.get(issuer_name.lower())
-                    if not ruler_id: warnings.append(f"{source_file.name}: unknown issuer '{issuer_name}'")
-                    else: ruler_ids.append(ruler_id)
+                    if not ruler_id:
+                        sys.exit(f"{source_file.name}: unknown issuer '{issuer_name}' (add it as a name or alias in rulers.csv)")
+                    ruler_ids.append(ruler_id)
             elif source_file.name in ruler_by_source_file:
                 ruler_ids = [ruler_by_source_file[source_file.name]]
             else:
