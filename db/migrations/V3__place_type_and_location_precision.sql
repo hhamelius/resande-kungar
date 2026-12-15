@@ -5,15 +5,30 @@
 --                       hundred, province, area (not an administrative unit; its size is
 --                       uncertainty_radius_km) or unknown.
 -- The precision is never finer than the type, and 'unknown' goes with identification
--- 'unidentified' and no display point. The data is reloaded by etl/load_postgres.py;
--- a database that still holds old rows must be recreated (docker compose down -v).
+-- 'unidentified' and no display point. Existing rows are filled from the old level, so
+-- the migration also runs on a loaded database; etl/load_postgres.py then replaces them
+-- with the curated values from places.csv.
 DROP VIEW itinerary;
 
-ALTER TABLE place DROP COLUMN level;
 ALTER TABLE place
-  ADD COLUMN place_type text NOT NULL
+  ADD COLUMN place_type text,
+  ADD COLUMN location_precision text;
+
+UPDATE place SET
+  place_type = CASE WHEN level = 'unidentified' THEN 'place' ELSE level END,
+  location_precision = CASE
+    WHEN level <> 'unidentified' THEN level
+    WHEN identification = 'unidentified' THEN 'unknown'
+    ELSE 'area'  -- a guessed place without a known unit, e.g. Påtorp
+  END;
+
+ALTER TABLE place
+  DROP COLUMN level,
+  ALTER COLUMN place_type SET NOT NULL,
+  ALTER COLUMN location_precision SET NOT NULL,
+  ADD CONSTRAINT place_place_type_check
     CHECK (place_type IN ('place', 'parish', 'hundred', 'province')),
-  ADD COLUMN location_precision text NOT NULL
+  ADD CONSTRAINT place_location_precision_check
     CHECK (location_precision IN ('place', 'parish', 'hundred', 'province', 'area', 'unknown')),
   ADD CONSTRAINT place_precision_not_finer_than_type_check CHECK (
     location_precision IN ('area', 'unknown')
