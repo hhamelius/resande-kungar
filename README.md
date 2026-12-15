@@ -28,9 +28,9 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 
 Kom igång med prototypen:
 
-    cd etl && ./hamta_sdhk.sh          # valfritt: hela SDHK till tabellen sdhk
-    python3 bygg_databas.py && cp karta_data.json ../prototype/karta/
-    cd ../prototype/karta && python3 -m http.server 8000
+    cd etl && ./fetch_sdhk.sh          # valfritt: hela SDHK till tabellen sdhk_record
+    python3 build_database.py
+    cd ../prototype/karta && python3 export_map_data.py && python3 -m http.server 8000
 
 ## Plan
 
