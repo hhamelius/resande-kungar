@@ -29,7 +29,7 @@ Filerna hamnar i `data/sdhk/` (ignoreras av git). Källa: [Språkbanken, SDHK](h
 |---|---|
 | `dynasty` | Ätter (Sverkerska, Erikska, Folkungaätten …) |
 | `ruler` | Regent/makthavare: roll (`role`, som i källdatan: kung, drottning, jarl …), formell regent (`is_formal_ruler`), ätt, regeringsår (`reign_start`, `reign_end`) |
-| `place` | Unika orter med visningspunkt (`latitude`/`longitude`), platsnivå (`level`: place, parish, hundred, province, unidentified), identifiering (`identification`: certain, probable, guess, unidentified) och osäkerhetsradie `uncertainty_radius_km`. Värdena kommer från `places.csv` |
+| `place` | Unika orter med visningspunkt (`latitude`/`longitude`), ortstyp (`place_type`: place, parish, hundred, province), lägesprecision (`location_precision`: place, parish, hundred, province, area, unknown), identifiering (`identification`: certain, probable, guess, unidentified) och osäkerhetsradie `uncertainty_radius_km`. Värdena kommer från `places.csv` |
 | `charter` | Ett brev per rad (SDHK-nummer unikt). Datumintervall `date_from`–`date_to` + `date_precision` (day, month, year, range), ort, hur orten är belagd (`place_evidence`: in_charter, sdhk_place_field, inferred, book_only, missing), säkerhet för ort och koordinat var för sig (high, medium, low, missing) |
 | `charter_issuer` | Kopplar brev till en eller flera utfärdare (gemensamma brev som Valdemar och Birger jarl blir *ett* brev) |
 | `charter_source` | Källor per brev: SDHK och Strömberg (`status`: yes, no, unknown) och vilken CSV raden kom från |
@@ -47,9 +47,16 @@ Datum lagras alltid som intervall (`date_from`–`date_to`) plus `date_precision
 
 ## Platsprecision
 
-Samma princip som för datum. Koordinaten är en visningspunkt, inte en påstådd exakt plats. Hur säker den är står i `place.level`, `place.identification` och `place.uncertainty_radius_km`. "Öninge, troligen Västergötland" lagras till exempel som nivå `province`, identifiering `guess`, radie 80 km (i `places.csv`: landskap, gissning). Kartan ritar ett område med den radien, och resvägar till sådana orter streckas.
+Samma princip som för datum. Koordinaten är en visningspunkt, inte en påstådd exakt plats. Hur säker den är står i fyra fält (Henrik 2026-12-15):
 
-Värdena sätts i `places.csv`, som är tänkt att redigeras för hand. Varje ort måste finnas där: saknas en ort stoppar bygget och listar den, eftersom nivå, identifiering och radie är bedömningar som skriptet aldrig gissar. Radierna är uppskattningar och bör granskas.
+- **Ortstyp** (`place_type`, i `places.csv` kolumnen `ortstyp`): vad ortnamnet syftar på. `place` (gård, by, borg, sund …), `parish` (socken), `hundred` (härad) eller `province` (landskap).
+- **Lägesprecision** (`location_precision`, kolumnen `lagesprecision`): det minsta område som orten säkert ligger i. Samma värden som ortstypen plus `area` (ett område som inte är en enhet, t.ex. en sträcka; storleken är radien) och `unknown` (okänd). Precisionen är aldrig finare än typen: en gård som bara vet ligger i ett visst härad har typ `place` och precision `hundred`, ett härad som nämns i texten har typ och precision `hundred`.
+- **Identifiering** (`identification`): hur säker identifieringen av det området är.
+- **Radie** (`uncertainty_radius_km`): ritar området på kartan.
+
+`unknown` hör ihop med identifiering `unidentified`, och då har orten ingen punkt. Bygget och databasen stoppar andra kombinationer. "Öninge, troligen Västergötland" lagras till exempel som typ `place`, precision `province`, identifiering `guess`, radie 80 km (i `places.csv`: plats, landskap, gissning). Påtorp, som gissas ligga längs vägen Säm–Jönköping–Sommen, har precision `area` med radie 45 km. Kartan ritar ett område med den radien, och resvägar till sådana orter streckas.
+
+Värdena sätts i `places.csv`, som är tänkt att redigeras för hand. Varje ort måste finnas där: saknas en ort stoppar bygget och listar den, eftersom ortstyp, lägesprecision, identifiering och radie är bedömningar som skriptet aldrig gissar. Radierna är uppskattningar och bör granskas.
 
 Kolumnen `granska` i `places.csv` (i databasen `place.review_reason`) markerar orter som behöver ses över: skriv varför i fältet, lämna tomt när orten är klar. Kartan visar en orange ?-bricka vid sådana orter och listar dem under "Att se över".
 

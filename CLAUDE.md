@@ -15,7 +15,7 @@ Projektet visualiserar var medeltida svenska kungar befann sig, utifrån var de 
 Detta är projektets viktigaste regel och gäller alla lager (CSV, databas, API, frontend).
 
 - **Datum** lagras alltid som intervall (`date_from`–`date_to`) plus `date_precision` (`day`, `month`, `year`, `range`). Ett brev daterat bara till ett år lagras som hela året, aldrig som en enskild dag.
-- **Platser** har nivå (`level`: `place`, `parish`, `hundred`, `province`, `unidentified`), identifieringsgrad (`identification`: `certain`, `probable`, `guess`, `unidentified`) och osäkerhetsradie `uncertainty_radius_km`. En koordinat är en visningspunkt, inte en påstådd exakt plats.
+- **Platser** har ortstyp (`place_type`: vad namnet syftar på), lägesprecision (`location_precision`: det minsta område orten säkert ligger i, aldrig finare än typen), identifieringsgrad (`identification`: `certain`, `probable`, `guess`, `unidentified`) och osäkerhetsradie `uncertainty_radius_km`. En koordinat är en visningspunkt, inte en påstådd exakt plats.
 - **Säkerhet** anges separat för ort och koordinat.
 - **Mittpunkter** (av datumintervall eller områden) får räknas fram för visning, t.ex. för att ordna en resväg, men får aldrig sparas som om de vore data.
 - Hitta aldrig på värden som saknas i källan. Lämna fältet tomt och låt osäkerheten synas, i data och i gränssnittet (streckade resvägar, osäkerhetsområden).

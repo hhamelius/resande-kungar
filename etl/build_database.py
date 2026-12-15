@@ -20,8 +20,10 @@ csv.field_size_limit(10**9)
 
 # Swedish values in the CSV files -> English codes in the database
 CERTAINTY = {"hög": "high", "medel": "medium", "låg": "low"}
-LEVEL = {"plats": "place", "socken": "parish", "harad": "hundred", "landskap": "province",
-         "oidentifierad": "unidentified"}
+PLACE_TYPE = {"plats": "place", "socken": "parish", "harad": "hundred", "landskap": "province"}
+LOCATION_PRECISION = {**PLACE_TYPE, "område": "area", "okänd": "unknown"}
+# From fine to coarse; 'area' and 'unknown' are not ranked
+PRECISION_ORDER = ["place", "parish", "hundred", "province"]
 # Coordinate certainty for charters whose coordinate comes from places.csv
 COORDINATE_CERTAINTY_BY_IDENTIFICATION = {"certain": "high", "probable": "medium", "guess": "low", "unidentified": "low"}
 IDENTIFICATION = {"säker": "certain", "trolig": "probable", "gissning": "guess",
@@ -190,25 +192,34 @@ def main():
             if not updated: warnings.append(f"{overrides_file.name}: SDHK {override['sdhk_id']} does not exist")
 
     # Geographic precision per place comes from places.csv. Every place must be listed there:
-    # level, identification and radius are judgements that are never guessed by the script.
+    # type, precision, identification and radius are judgements that are never guessed by the script.
     places_file = HERE / "places.csv"
     curated_places = {r["ort"]: r for r in csv.DictReader(open(places_file, encoding="utf-8"))}
     all_places = connection.execute("SELECT place_id, name FROM place ORDER BY name").fetchall()
     missing_places = [name for _, name in all_places if name not in curated_places]
     if missing_places:
-        connection.close()
-        DATABASE_PATH.unlink()
-        sys.exit("Places missing from places.csv (add them with niva, identifiering and radie_km):\n  "
+        sys.exit("Places missing from places.csv (add them with ortstyp, lagesprecision, identifiering and radie_km):\n  "
                  + "\n  ".join(missing_places))
     for place_id, place_name in all_places:
         curated = curated_places[place_name]
         context = f"places.csv, '{place_name}'"
-        values = (translate(LEVEL, curated["niva"], context),
-                  translate(IDENTIFICATION, curated["identifiering"], context),
+        place_type = translate(PLACE_TYPE, curated["ortstyp"], context)
+        location_precision = translate(LOCATION_PRECISION, curated["lagesprecision"], context)
+        identification = translate(IDENTIFICATION, curated["identifiering"], context)
+        if (location_precision in PRECISION_ORDER
+                and PRECISION_ORDER.index(location_precision) < PRECISION_ORDER.index(place_type)):
+            sys.exit(f"{context}: lagesprecision '{curated['lagesprecision']}' is finer than ortstyp '{curated['ortstyp']}'")
+        if (location_precision == "unknown") != (identification == "unidentified"):
+            sys.exit(f"{context}: lagesprecision 'okänd' and identifiering 'ej identifierad' must be used together "
+                     f"(got '{curated['lagesprecision']}' and '{curated['identifiering']}')")
+        if location_precision == "unknown" and curated.get("lat"):
+            sys.exit(f"{context}: a place with lagesprecision 'okänd' has no coordinate")
+        values = (place_type, location_precision, identification,
                   float(curated["radie_km"]) if curated["radie_km"] else None,
                   curated["kommentar"] or None)
         connection.execute(
-            "UPDATE place SET level=?, identification=?, uncertainty_radius_km=?, comment=? WHERE place_id=?",
+            "UPDATE place SET place_type=?, location_precision=?, identification=?, uncertainty_radius_km=?, "
+            "comment=? WHERE place_id=?",
             (*values, place_id))
         connection.execute("UPDATE place SET review_reason=? WHERE place_id=?",
                            (curated.get("granska") or None, place_id))
@@ -218,7 +229,7 @@ def main():
         if curated.get("lat") and curated.get("lon"):
             connection.execute("UPDATE place SET latitude=?, longitude=?, is_identified=1 WHERE place_id=?",
                                (float(curated["lat"]), float(curated["lon"]), place_id))
-            certainty = COORDINATE_CERTAINTY_BY_IDENTIFICATION[values[1]]
+            certainty = COORDINATE_CERTAINTY_BY_IDENTIFICATION[identification]
             connection.execute(
                 "UPDATE charter SET coordinate_certainty=? WHERE place_id=? AND coordinate_certainty='missing'",
                 (certainty, place_id))
@@ -237,4 +248,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (SystemExit, Exception) as error:
+        # Never leave a half-built database behind that could be used by mistake
+        if not (isinstance(error, SystemExit) and error.code in (0, None)) and DATABASE_PATH.exists():
+            DATABASE_PATH.unlink()
+        raise

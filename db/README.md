@@ -22,8 +22,8 @@ Töm allt och börja om: `docker compose -f db/compose.yaml down -v`.
 
 - En ändring av schemat är en ny fil `V<n>__<beskrivning>.sql`. En migrering som redan har körts ändras aldrig. Flyway vägrar köra om innehållet skiljer sig.
 - Så länge SQLite finns kvar (`etl/schema.sql`) ska samma ändring göras där, inklusive CHECK-villkor, så att `load_postgres.py` kan kopiera tabellerna rakt av och fel i CSV-filerna fångas redan i `build_database.py`.
-- `V1` skapar grundschemat. `V2` kräver att ett brev med precision `month` eller `year` täcker hela månaden eller året, och lägger till platsbelägget `sdhk_place_field`.
-- Schemat upprätthåller grundprincipen med CHECK-villkor. Datum är `date`-intervall med `date_from <= date_to`, och ett brev med precision `day` måste ha samma från- och till-datum. Platsnivå, identifiering och säkerhet är begränsade till de godkända värdena.
+- `V1` skapar grundschemat. `V2` kräver att ett brev med precision `month` eller `year` täcker hela månaden eller året, och lägger till platsbelägget `sdhk_place_field`. `V3` delar upp ortens nivå i ortstyp (`place_type`) och lägesprecision (`location_precision`). En databas med gamla rader måste byggas om (`down -v`) och laddas om.
+- Schemat upprätthåller grundprincipen med CHECK-villkor. Datum är `date`-intervall med `date_from <= date_to`, och ett brev med precision `day` måste ha samma från- och till-datum. Ortstyp, lägesprecision, identifiering och säkerhet är begränsade till de godkända värdena, och lägesprecisionen kan inte vara finare än ortstypen.
 
 ## PostGIS senare
 

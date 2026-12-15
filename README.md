@@ -12,7 +12,7 @@ Medeltidens kungar hade ingen fast huvudstad. De reste mellan kungsgårdar, stä
 
 ## Grundprincip: ingen påhittad precision
 
-Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med precision (ett brev daterat bara till 1264 är 1264-01-01–1264-12-31, precision `year`). Platser har nivå (plats, socken, härad, landskap, oidentifierad), identifieringsgrad och osäkerhetsradie. Mittpunkter och visningskoordinater räknas fram bara för att rita kartan.
+Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med precision (ett brev daterat bara till 1264 är 1264-01-01–1264-12-31, precision `year`). Platser har ortstyp (vad namnet syftar på), lägesprecision (det minsta område orten säkert ligger i), identifieringsgrad och osäkerhetsradie. Mittpunkter och visningskoordinater räknas fram bara för att rita kartan.
 
 ## Struktur
 

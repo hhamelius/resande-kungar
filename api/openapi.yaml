@@ -11,7 +11,7 @@ info:
     - Dates are always a range (`from`–`to`) with a `precision`. A charter dated only to a year
       covers the whole year. No midpoint is returned; clients compute one for display if needed.
     - A location is a display point, not a claimed exact position. How reliable it is is given by
-      `level`, `identification` and `uncertaintyRadiusKm`.
+      `placeType`, `locationPrecision`, `identification` and `uncertaintyRadiusKm`.
     - Certainty is given separately for the place and for the coordinate.
     - Values missing in the sources are `null`, never guessed.
 
@@ -285,7 +285,7 @@ components:
 
     Place:
       type: object
-      required: [id, name, location, level, identification, uncertaintyRadiusKm, comment, reviewReason]
+      required: [id, name, location, placeType, locationPrecision, identification, uncertaintyRadiusKm, comment, reviewReason]
       properties:
         id: { type: integer }
         name: { type: string, examples: ["Kungsåra"] }
@@ -294,13 +294,25 @@ components:
           oneOf:
             - $ref: "#/components/schemas/Location"
             - type: "null"
-        level:
+        placeType:
           type: string
-          enum: [place, parish, hundred, province, unidentified]
-          description: What the location stands for. `hundred` is a härad, `province` a landskap.
+          enum: [place, parish, hundred, province]
+          description: |
+            What the place name refers to: a place (farm, village, castle, strait ...), a parish,
+            a hundred (härad) or a province (landskap).
+        locationPrecision:
+          type: string
+          enum: [place, parish, hundred, province, area, unknown]
+          description: |
+            The smallest area the place is known to lie in. Never finer than `placeType`: a farm
+            known only to lie in a certain härad has type `place` and precision `hundred`.
+            `area` is an area that is not an administrative unit; its size is
+            `uncertaintyRadiusKm`. `unknown` goes with identification `unidentified` and no
+            location.
         identification:
           type: string
           enum: [certain, probable, guess, unidentified]
+          description: How sure the identification of that area is.
         uncertaintyRadiusKm:
           type: [number, "null"]
           minimum: 0
