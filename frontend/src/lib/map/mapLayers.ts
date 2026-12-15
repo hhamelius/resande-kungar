@@ -1,12 +1,11 @@
-import type { Place } from "../api/client";
 import { leastCertain, placeDisplayCertainty, POINT_RADIUS_KM, type PlaceDisplayCertainty } from "../domain/placeCertainty";
-import { hasLocation, type PlacedCharter } from "../domain/selection";
+import { hasLocation, type LocatedPlace, type PlacedCharter } from "../domain/selection";
 
 /** One dot on the map: all selected charters of one ruler at one place. */
 export interface PlaceMarker {
   key: string;
   rulerId: string;
-  place: Place & { location: NonNullable<Place["location"]> };
+  place: LocatedPlace;
   charters: PlacedCharter[];
   /** The least certain of the charters, so that one weak charter is not hidden by firm ones. */
   certainty: PlaceDisplayCertainty;
