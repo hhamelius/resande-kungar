@@ -34,6 +34,7 @@ Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch]
 | `npm run build` | Genererar typerna, typkontrollerar (`svelte-check`) och bygger till `dist/` |
 | `npm run check` | Bara typkontroll |
 | `npm test` | Enhetstester med Vitest |
+| `npm run test:e2e` | Webbläsartester med Playwright i `e2e/` (tidsreglagen). Startar Vite själv och låtsas vara API:t, så backenden behövs inte. Första gången: `npx playwright install chromium` |
 | `npm run preview` | Visar det byggda resultatet i `dist/` |
 
 ## Uppbyggnad
