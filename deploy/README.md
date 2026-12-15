@@ -38,8 +38,10 @@ Det här görs en gång. Därefter sköter den automatiska deployen resten (näs
 4. **Katalog och inställningar:** deployjobbet kopierar själv `deploy/` och `db/migrations/` till `/srv/resande-kungar/`, så på servern behövs bara katalogen och `.env`:
 
    ```bash
-   sudo mkdir -p /srv/resande-kungar/deploy
+   # db/ must exist too: rsync creates db/migrations/ but not its parent
+   sudo mkdir -p /srv/resande-kungar/deploy /srv/resande-kungar/db
    cd /srv/resande-kungar/deploy
+   # The password is generated here and written straight into .env; it is never shown
    sudo tee .env >/dev/null <<EOF
    SITE_ADDRESS=kungar.hahamelius.se
    POSTGRES_PASSWORD=$(openssl rand -hex 32)
