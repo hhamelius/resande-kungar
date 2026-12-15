@@ -43,7 +43,7 @@ Kartan finns sedan på <http://localhost:8000>. Första gången tar bygget någr
 | `postgres` | Postgres 17, lyssnar bara på `127.0.0.1:5432` (från `db/compose.yaml`) |
 | `flyway` | Kör migreringarna i `db/migrations/` och avslutar |
 | `etl` | Hämtar SDHK från releasen, bygger databasen från CSV-filerna och laddar Postgres, sedan avslutar den |
-| `backend` | Quarkus-API:t, nås bara via frontenden |
+| `backend` | Quarkus-API:t, på `127.0.0.1:8080` och via frontenden på `/api` |
 | `frontend` | Den byggda Svelte-sidan i nginx, som skickar `/api` vidare till backenden |
 
 Vanliga kommandon:
@@ -63,15 +63,19 @@ Bygget bygger inte om allt vid varje ändring. Docker sparar varje steg, så eft
 
 ### Utveckla med omladdning
 
-För att prova ändringar i koden snabbt körs bara databasen i Docker, och backenden och frontenden direkt på datorn. Då syns en ändring direkt utan att någon image byggs. Kräver Java 21 (t.ex. `brew install --cask temurin@21`) och Node 22.12 eller senare (t.ex. `brew install node`).
+För att prova ändringar i koden snabbt körs den del man ändrar direkt på datorn, och resten i Docker. Då syns en ändring direkt utan att någon image byggs.
 
-    docker compose stop backend frontend      # om hela stacken körs
-    docker compose up -d postgres flyway etl  # databasen med data
+**Bara frontenden** (kräver Node 22.12 eller senare, t.ex. `brew install node`). Backenden i Docker svarar på `127.0.0.1:8080`, dit utvecklingsservern skickar `/api`:
 
-    cd backend && ./mvnw quarkus:dev          # terminal 1: API:t på http://localhost:8080
-    cd frontend && npm install && npm run dev # terminal 2: sidan på http://localhost:5173
+    docker compose up --build -d              # hela stacken, om den inte redan körs
+    cd frontend && npm install && npm run dev # sidan på http://localhost:5173
 
-Backenden laddar om ändrad Java-kod vid nästa anrop, och frontenden uppdaterar sidan i webbläsaren direkt när en fil sparas. Se `backend/README.md` och `frontend/README.md`. Vill man tillbaka till hela stacken i Docker: avsluta de två processerna och kör `docker compose up --build -d`.
+**Backenden också** (kräver dessutom Java 21, t.ex. `brew install --cask temurin@21`). Stoppa backenden i Docker så att port 8080 blir ledig:
+
+    docker compose stop backend
+    cd backend && ./mvnw quarkus:dev          # API:t på http://localhost:8080
+
+Backenden laddar om ändrad Java-kod vid nästa anrop, och frontenden uppdaterar sidan i webbläsaren direkt när en fil sparas. Se `backend/README.md` och `frontend/README.md`. Tillbaka till allt i Docker: avsluta processerna och kör `docker compose up --build -d`.
 
 Kom igång med prototypen:
 
