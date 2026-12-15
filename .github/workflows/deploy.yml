@@ -30,7 +30,7 @@ jobs:
   deploy:
     # Only when the images for the commit were published, and never for runs from other branches
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -44,7 +44,20 @@ jobs:
         with:
           ref: ${{ env.COMMIT_SHA }}
 
+      # Images for an older commit can finish after those for a newer one; never deploy backwards
+      - name: Still the newest commit on main
+        id: newest
+        run: |
+          main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$main_sha" = "$COMMIT_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping $COMMIT_SHA, main is now at $main_sha and is deployed by its own run"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: SSH key and the server's host key
+        if: steps.newest.outputs.current == 'true'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -65,15 +78,18 @@ jobs:
           } > ~/.ssh/config
 
       - name: Copy the compose files and migrations
+        if: steps.newest.outputs.current == 'true'
         run: |
           # deploy/.env exists only on the server and is never overwritten or deleted
           rsync --archive --delete --exclude .env deploy/ "server:$SERVER_DIRECTORY/deploy/"
           rsync --archive --delete db/migrations/ "server:$SERVER_DIRECTORY/db/migrations/"
 
       - name: Start the new version
+        if: steps.newest.outputs.current == 'true'
         run: ssh server "$SERVER_DIRECTORY/deploy/deploy.sh $COMMIT_SHA"
 
       - name: The site answers
+        if: steps.newest.outputs.current == 'true'
         run: |
           answered=false
           for attempt in $(seq 1 30); do
