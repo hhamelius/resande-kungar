@@ -165,32 +165,33 @@ def main():
                                          (place_ids[place_name], int(override["sdhk_id"]))).rowcount
             if not updated: warnings.append(f"brev_ort.csv: SDHK {override['sdhk_id']} does not exist")
 
-    # Geographic precision per place (orter.csv), otherwise derived from the coordinate certainty
+    # Geographic precision per place comes from orter.csv. Every place must be listed there:
+    # level, identification and radius are judgements that are never guessed by the script.
     places_file = HERE / "orter.csv"
-    curated_places = {r["ort"]: r for r in csv.DictReader(open(places_file, encoding="utf-8"))} if places_file.exists() else {}
-    for place_id, place_name, latitude in connection.execute("SELECT place_id, name, latitude FROM place").fetchall():
-        curated = curated_places.get(place_name)
-        if curated:
-            context = f"orter.csv, '{place_name}'"
-            values = (translate(LEVEL, curated["niva"], context),
-                      translate(IDENTIFICATION, curated["identifiering"], context),
-                      float(curated["radie_km"]) if curated["radie_km"] else None,
-                      curated["kommentar"] or None)
-        else:
-            coordinate_certainty = connection.execute(
-                "SELECT coordinate_certainty FROM charter WHERE place_id=? LIMIT 1", (place_id,)).fetchone()[0]
-            values = ("unidentified", "unidentified", None, None) if latitude is None else \
-                ("place", "certain", {"high": 1, "medium": 5}.get(coordinate_certainty, 50),
-                 "Härledd automatiskt, ej granskad")
-            warnings.append(f"place '{place_name}' missing from orter.csv, assuming {values[0]}/{values[2]} km")
+    curated_places = {r["ort"]: r for r in csv.DictReader(open(places_file, encoding="utf-8"))}
+    all_places = connection.execute("SELECT place_id, name FROM place ORDER BY name").fetchall()
+    missing_places = [name for _, name in all_places if name not in curated_places]
+    if missing_places:
+        connection.close()
+        DATABASE_PATH.unlink()
+        sys.exit("Places missing from orter.csv (add them with niva, identifiering and radie_km):\n  "
+                 + "\n  ".join(missing_places))
+    for place_id, place_name in all_places:
+        curated = curated_places[place_name]
+        context = f"orter.csv, '{place_name}'"
+        values = (translate(LEVEL, curated["niva"], context),
+                  translate(IDENTIFICATION, curated["identifiering"], context),
+                  float(curated["radie_km"]) if curated["radie_km"] else None,
+                  curated["kommentar"] or None)
         connection.execute(
             "UPDATE place SET level=?, identification=?, uncertainty_radius_km=?, comment=? WHERE place_id=?",
             (*values, place_id))
-        if curated:
-            connection.execute("UPDATE place SET review_reason=? WHERE place_id=?",
-                               (curated.get("granska") or None, place_id))
-        # Coordinates in orter.csv replace or complete those in the per-ruler CSV (which is never changed)
-        if curated and curated.get("lat") and curated.get("lon"):
+        connection.execute("UPDATE place SET review_reason=? WHERE place_id=?",
+                           (curated.get("granska") or None, place_id))
+        # Coordinates in orter.csv replace or complete those in the per-ruler CSV (which is never changed).
+        # Charters that had no coordinate get a coordinate certainty derived from the place's identification
+        # (rule kept from the prototype: certain -> high, otherwise medium; open question for the owner).
+        if curated.get("lat") and curated.get("lon"):
             connection.execute("UPDATE place SET latitude=?, longitude=?, is_identified=1 WHERE place_id=?",
                                (float(curated["lat"]), float(curated["lon"]), place_id))
             certainty = "high" if values[1] == "certain" else "medium"

@@ -49,7 +49,7 @@ Datum lagras alltid som intervall (`date_from`–`date_to`) plus `date_precision
 
 Samma princip som för datum. Koordinaten är en visningspunkt, inte en påstådd exakt plats. Hur säker den är står i `place.level`, `place.identification` och `place.uncertainty_radius_km`. "Öninge, troligen Västergötland" lagras till exempel som nivå `province`, identifiering `guess`, radie 80 km (i `orter.csv`: landskap, gissning). Kartan ritar ett område med den radien, och resvägar till sådana orter streckas.
 
-Värdena sätts i `orter.csv`, som är tänkt att redigeras för hand. Orter som saknas där får ett automatiskt värde och en varning när skriptet körs. Radierna är mina uppskattningar och bör granskas.
+Värdena sätts i `orter.csv`, som är tänkt att redigeras för hand. Varje ort måste finnas där: saknas en ort stoppar bygget och listar den, eftersom nivå, identifiering och radie är bedömningar som skriptet aldrig gissar. Radierna är uppskattningar och bör granskas.
 
 Kolumnen `granska` i `orter.csv` (i databasen `place.review_reason`) markerar orter som behöver ses över: skriv varför i fältet, lämna tomt när orten är klar. Kartan visar en orange ?-bricka vid sådana orter och listar dem under "Att se över".
 
