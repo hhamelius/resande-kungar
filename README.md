@@ -68,6 +68,8 @@ GitHub Actions (`.github/workflows/images.yml`) bygger images för backend, fron
     docker compose pull                       # hämtar de senaste images från main
     docker compose up -d
 
+Paketen i GHCR måste vara publika för att `pull` ska fungera utan inloggning. Nya paket blir privata, så första gången ändras det under paketets Package settings → Change visibility på GitHub, en gång per paket. Alternativet är `docker login ghcr.io` med en token som har `read:packages`.
+
 `IMAGE_TAG=<sha> docker compose pull` hämtar en viss commit i stället för `latest`. `docker compose up --build -d` bygger som förut från koden i den egna katalogen, t.ex. en gren som inte är mergad, och ersätter då de hämtade images lokalt tills nästa `pull`. Bara de lager som ändrats laddas ner.
 
 ### Utveckla med omladdning
