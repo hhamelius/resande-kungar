@@ -57,7 +57,7 @@ public class CharterRepository {
     public Page listCharters(CharterFilter filter, int limit, int offset) {
         List<Object> parameters = new ArrayList<>();
         String where = whereClause(filter, parameters);
-        try (Connection connection = dataSource.getConnection()) {
+        try (Connection connection = snapshotConnection()) {
             long total;
             try (PreparedStatement statement = connection.prepareStatement(
                     "SELECT count(*) FROM charter c " + where)) {
@@ -73,6 +73,7 @@ public class CharterRepository {
             List<Charter> charters = queryCharters(connection,
                     CHARTER_COLUMNS + where + "ORDER BY c.date_from, c.charter_id LIMIT ? OFFSET ?",
                     pageParameters);
+            connection.commit();
             return new Page(charters, total);
         } catch (SQLException exception) {
             throw new DatabaseException("Could not list charters", exception);
@@ -80,9 +81,10 @@ public class CharterRepository {
     }
 
     public Optional<Charter> findCharter(int charterId) {
-        try (Connection connection = dataSource.getConnection()) {
+        try (Connection connection = snapshotConnection()) {
             List<Charter> charters = queryCharters(connection, CHARTER_COLUMNS + "WHERE c.charter_id = ?",
                     List.of(charterId));
+            connection.commit();
             return charters.stream().findFirst();
         } catch (SQLException exception) {
             throw new DatabaseException("Could not read charter " + charterId, exception);
@@ -96,10 +98,29 @@ public class CharterRepository {
     public List<Charter> listItinerary(String rulerId, LocalDate from, LocalDate to) {
         List<Object> parameters = new ArrayList<>();
         String where = whereClause(new CharterFilter(rulerId, null, from, to, null), parameters);
-        try (Connection connection = dataSource.getConnection()) {
-            return queryCharters(connection, CHARTER_COLUMNS + where + TRAVEL_ORDER, parameters);
+        try (Connection connection = snapshotConnection()) {
+            List<Charter> charters = queryCharters(connection, CHARTER_COLUMNS + where + TRAVEL_ORDER, parameters);
+            connection.commit();
+            return charters;
         } catch (SQLException exception) {
             throw new DatabaseException("Could not read the itinerary of " + rulerId, exception);
+        }
+    }
+
+    /**
+     * A connection whose queries all see the same snapshot of the data (REPEATABLE READ), so that
+     * the count, the page, the issuers and the sources agree even if the ETL reloads the data in
+     * between. The pool resets auto-commit and isolation when the connection is returned.
+     */
+    private Connection snapshotConnection() throws SQLException {
+        Connection connection = dataSource.getConnection();
+        try {
+            connection.setAutoCommit(false);
+            connection.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+            return connection;
+        } catch (SQLException exception) {
+            connection.close();
+            throw exception;
         }
     }
 
