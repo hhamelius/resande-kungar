@@ -15,6 +15,8 @@ Genererade filer (`resande_kungar.sqlite`) committas inte. Kartprototypen i `../
     pip install -r requirements.txt
     python3 build_database.py && python3 load_postgres.py
 
+Docker-imagen (`Dockerfile`) hämtar SDHK, bygger och laddar i ett svep, men kör `load_postgres.py` utan `--yes`. Den som startar imagen mot en annan databas än den lokala anger därför kommandot själv, som `../compose.yaml` gör med `command:`. Så töms ingen databas av misstag när imagen återanvänds, t.ex. på servern.
+
 ## Rådata från SDHK
 
 Hela SDHK (Språkbanken, 12 326 brev) ligger inte i git. Hämta den från GitHub-releasen `sdhk-2026-12` innan du bygger, annars blir tabellen `sdhk_record` tom (övriga tabeller påverkas inte):

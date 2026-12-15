@@ -2,7 +2,9 @@
 #   docker build -t resande-kungar-backend backend
 # The base images exist for both amd64 (the server) and arm64 (Apple Silicon).
 
-FROM eclipse-temurin:21-jdk AS build
+# The build stage runs on the build machine's own platform: the result (Java bytecode) is the
+# same for every platform, so only the runtime stage below is built per platform
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk AS build
 # The Maven wrapper needs unzip: without it, it fetches a tar.gz that does not match its checksum
 RUN apt-get update \
     && apt-get install -y --no-install-recommends unzip \
