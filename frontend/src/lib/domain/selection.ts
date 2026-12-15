@@ -48,7 +48,13 @@ export function selectCharters(items: PlacedCharter[], selection: Selection): Pl
   );
 }
 
+/** A place with a display point. */
+export type LocatedPlace = Place & { location: NonNullable<Place["location"]> };
+
+/** A charter whose place has a display point on the map. */
+export type LocatedCharter = PlacedCharter & { place: LocatedPlace };
+
 /** Whether the place has a display point on the map. */
-export function hasLocation(item: PlacedCharter): item is PlacedCharter & { place: Place & { location: NonNullable<Place["location"]> } } {
+export function hasLocation(item: PlacedCharter): item is LocatedCharter {
   return item.place?.location != null;
 }

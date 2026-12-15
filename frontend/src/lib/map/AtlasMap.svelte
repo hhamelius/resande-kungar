@@ -2,18 +2,14 @@
   import { geoCentroid, geoCircle, geoConicConformal, geoPath } from "d3-geo";
   import { select } from "d3-selection";
   import { zoom, zoomIdentity, type ZoomTransform } from "d3-zoom";
-  import type { MultiPoint, MultiPolygon } from "geojson";
+  import type { MultiPoint } from "geojson";
   import type { Snippet } from "svelte";
   import type { Place } from "../api/client";
   import { routeSegments, type RouteSegment } from "../domain/journey";
   import { shortPlaceName } from "../domain/placeCertainty";
-  import { hasLocation, type PlacedCharter } from "../domain/selection";
+  import { hasLocation, type LocatedPlace, type PlacedCharter } from "../domain/selection";
+  import type { Coastline } from "./coastline";
   import { kilometresToDegrees, placeMarkers, uncertaintyAreas, type PlaceMarker } from "./mapLayers";
-
-  export interface Coastline {
-    land: MultiPolygon;
-    lakes: MultiPolygon;
-  }
 
   interface Props {
     coastline: Coastline;
@@ -30,7 +26,7 @@
     /** Fades the ordinary layers, e.g. while a journey is played on top of them. */
     dimmed?: boolean;
     /** Extra SVG drawn on top of the map, in map coordinates. */
-    overlay?: Snippet<[{ project: (place: PlaceMarker["place"]) => [number, number]; scale: number }]>;
+    overlay?: Snippet<[{ project: (place: LocatedPlace) => [number, number]; scale: number }]>;
     /** HTML laid over the map, e.g. a caption. */
     children?: Snippet;
   }
@@ -77,7 +73,7 @@
   });
   const path = $derived(geoPath(projection));
 
-  function project(place: PlaceMarker["place"]): [number, number] {
+  function project(place: LocatedPlace): [number, number] {
     return projection([place.location.longitude, place.location.latitude]) ?? [0, 0];
   }
 
@@ -97,8 +93,8 @@
 
   // A slightly curved line, so that a route back and forth is drawn as two lines.
   function routePath(segment: RouteSegment): string {
-    const [x1, y1] = project(segment.from.place as PlaceMarker["place"]);
-    const [x2, y2] = project(segment.to.place as PlaceMarker["place"]);
+    const [x1, y1] = project(segment.from.place);
+    const [x2, y2] = project(segment.to.place);
     const controlX = (x1 + x2) / 2 - (y2 - y1) * 0.15;
     const controlY = (y1 + y2) / 2 + (x2 - x1) * 0.15;
     return `M${x1},${y1}Q${controlX},${controlY} ${x2},${y2}`;

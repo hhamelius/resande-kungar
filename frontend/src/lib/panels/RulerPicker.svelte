@@ -48,7 +48,7 @@
       {/each}
     </div>
   {/each}
-  <p class="note hint">Klicka för att visa bara en regent eller en ätt. Skift-klicka för att lägga till eller ta bort.</p>
+  <p class="note hint">Klicka på en regent eller en ätt för att visa bara den. Skift-klicka på en regent för att lägga till eller ta bort den.</p>
 </div>
 
 <style>

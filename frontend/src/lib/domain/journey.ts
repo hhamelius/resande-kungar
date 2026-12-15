@@ -1,7 +1,6 @@
-import type { Place } from "../api/client";
 import { DAYS, displayMidpoint } from "./dates";
 import { placeDisplayCertainty } from "./placeCertainty";
-import { hasLocation, type PlacedCharter } from "./selection";
+import { hasLocation, type LocatedCharter, type LocatedPlace, type PlacedCharter } from "./selection";
 
 /** Day-dated charters from the same place this close in time count as one visit. */
 export const SAME_VISIT_MAX_GAP_DAYS = 14;
@@ -13,8 +12,8 @@ export const SAME_VISIT_MAX_GAP_DAYS = 14;
  */
 export interface Visit {
   rulerId: string;
-  place: Place;
-  charters: PlacedCharter[];
+  place: LocatedPlace;
+  charters: LocatedCharter[];
   /** Display midpoint of the first and last charter. For ordering and animation only. */
   startTime: number;
   endTime: number;
@@ -23,23 +22,24 @@ export interface Visit {
 /** A leg of the route between two consecutive charters at different places. */
 export interface RouteSegment {
   rulerId: string;
-  from: PlacedCharter;
-  to: PlacedCharter;
+  from: LocatedCharter;
+  to: LocatedCharter;
   /** Drawn dashed: a date that is not a day, or a place that is not firm (see placeCertainty.ts). */
   uncertain: boolean;
 }
 
 /** The ruler's charters that have a display point, ordered by display midpoint. */
-export function orderedLocatedCharters(items: PlacedCharter[], rulerId: string): PlacedCharter[] {
+export function orderedLocatedCharters(items: PlacedCharter[], rulerId: string): LocatedCharter[] {
   return items
-    .filter((item) => item.charter.issuers.includes(rulerId) && hasLocation(item))
+    .filter(hasLocation)
+    .filter((item) => item.charter.issuers.includes(rulerId))
     .sort((a, b) => displayMidpoint(a.charter.date) - displayMidpoint(b.charter.date));
 }
 
-function belongsToVisit(visit: Visit, item: PlacedCharter, time: number): boolean {
+function belongsToVisit(visit: Visit, item: LocatedCharter, time: number): boolean {
   const last = visit.charters[visit.charters.length - 1]!;
   return (
-    visit.place.id === item.place!.id &&
+    visit.place.id === item.place.id &&
     last.charter.date.precision === "day" &&
     item.charter.date.precision === "day" &&
     time - visit.endTime <= DAYS(SAME_VISIT_MAX_GAP_DAYS)
@@ -55,7 +55,7 @@ export function visits(items: PlacedCharter[], rulerId: string): Visit[] {
       previous.charters.push(item);
       previous.endTime = time;
     } else {
-      result.push({ rulerId, place: item.place!, charters: [item], startTime: time, endTime: time });
+      result.push({ rulerId, place: item.place, charters: [item], startTime: time, endTime: time });
     }
   }
   return result;
@@ -72,7 +72,7 @@ export function routeSegments(items: PlacedCharter[], rulerId: string): RouteSeg
   for (let index = 1; index < ordered.length; index++) {
     const from = ordered[index - 1]!;
     const to = ordered[index]!;
-    if (from.place!.id === to.place!.id) continue;
+    if (from.place.id === to.place.id) continue;
     segments.push({ rulerId, from, to, uncertain: isLegUncertain(from) || isLegUncertain(to) });
   }
   return segments;

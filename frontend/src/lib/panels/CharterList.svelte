@@ -24,7 +24,7 @@
 </script>
 
 <div class="panel">
-  <h2>Brev i perioden ({items.length})</h2>
+  <h2>Brev i urvalet ({items.length})</h2>
   <ol>
     {#each shownItems as item (item.charter.id)}
       {@const { charter, place } = item}
