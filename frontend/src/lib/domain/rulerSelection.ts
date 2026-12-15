@@ -18,3 +18,23 @@ export function rulersAfterClick(
   const shownAlone = current.size === 1 && current.has(clickedId);
   return new Set(shownAlone ? allIds : [clickedId]);
 }
+
+/**
+ * Which rulers are shown after a click on a dynasty:
+ * a plain click shows only that dynasty's rulers;
+ * a click with Shift (or Ctrl/Cmd) adds the dynasty, or removes it if all its rulers are already shown.
+ */
+export function rulersAfterDynastyClick(
+  current: ReadonlySet<string>,
+  dynastyRulerIds: readonly string[],
+  addOrRemove: boolean,
+): Set<string> {
+  if (!addOrRemove) return new Set(dynastyRulerIds);
+  const next = new Set(current);
+  const allShown = dynastyRulerIds.every((id) => current.has(id));
+  for (const id of dynastyRulerIds) {
+    if (allShown) next.delete(id);
+    else next.add(id);
+  }
+  return next;
+}

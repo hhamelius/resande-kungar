@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Ruler } from "../api/client";
-  import { rulersAfterClick } from "../domain/rulerSelection";
+  import { rulersAfterClick, rulersAfterDynastyClick } from "../domain/rulerSelection";
 
   interface Props {
     rulers: Ruler[];
@@ -23,9 +23,17 @@
     return [...byDynasty.entries()];
   });
 
+  function isAddOrRemove(event: MouseEvent): boolean {
+    return event.shiftKey || event.metaKey || event.ctrlKey;
+  }
+
   function clickRuler(event: MouseEvent, rulerId: string) {
-    const addOrRemove = event.shiftKey || event.metaKey || event.ctrlKey;
-    onChange(rulersAfterClick(selectedRulerIds, rulerId, addOrRemove, allIds));
+    onChange(rulersAfterClick(selectedRulerIds, rulerId, isAddOrRemove(event), allIds));
+  }
+
+  function clickDynasty(event: MouseEvent, dynastyRulers: Ruler[]) {
+    const dynastyRulerIds = dynastyRulers.map((ruler) => ruler.id);
+    onChange(rulersAfterDynastyClick(selectedRulerIds, dynastyRulerIds, isAddOrRemove(event)));
   }
 </script>
 
@@ -35,7 +43,7 @@
     <button class="link" onclick={() => onChange(new Set(allIds))}>Visa alla</button>
   </div>
   {#each groups as [dynastyName, dynastyRulers] (dynastyName)}
-    <button class="dynasty" onclick={() => onChange(new Set(dynastyRulers.map((ruler) => ruler.id)))}>{dynastyName}</button>
+    <button class="dynasty" onclick={(event) => clickDynasty(event, dynastyRulers)}>{dynastyName}</button>
     <div class="chips">
       {#each dynastyRulers as ruler (ruler.id)}
         <button class="chip" aria-pressed={selectedRulerIds.has(ruler.id)} onclick={(event) => clickRuler(event, ruler.id)}>
@@ -48,7 +56,7 @@
       {/each}
     </div>
   {/each}
-  <p class="note hint">Klicka på en regent eller en ätt för att visa bara den. Skift-klicka på en regent för att lägga till eller ta bort den.</p>
+  <p class="note hint">Klicka på en regent eller en ätt för att visa bara den. Skift-klicka på en regent eller en ätt för att lägga till eller ta bort den.</p>
 </div>
 
 <style>
