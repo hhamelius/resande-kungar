@@ -38,9 +38,9 @@ Kom igång med prototypen:
 Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbetet sker i avgränsade steg:
 
 1. **GitHub-repo.** Nuvarande filer, README, CLAUDE.md, rådata som release. *(klart)*
-2. **AI-granskning av PR:er** med Claude Code GitHub Action (`.github/workflows/claude-granskning.yml`). Därefter går alla ändringar via granskade PR:er. *(klart)*
+2. **AI-granskning av PR:er** med Claude Code GitHub Action (`.github/workflows/claude-review.yml`). Därefter går alla ändringar via granskade PR:er. *(klart)*
 3. **Databas: SQLite till Postgres.** Migreringar (Flyway), Postgres lokalt i Docker Compose, ETL laddar in data. *(klart, se `db/README.md`)* PostGIS väntar till en senare iteration.
-4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend. *(se `api/README.md`)*
+4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend. *(klart, se `api/README.md`)*
 5. **Backend i Java** som implementerar kontraktet, med tester.
 6. **Frontend** i Svelte + TypeScript; d3-kartan portas.
 7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR.
