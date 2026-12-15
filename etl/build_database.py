@@ -207,6 +207,10 @@ def main():
                   translate(IDENTIFICATION, curated["identifiering"], context),
                   float(curated["radie_km"]) if curated["radie_km"] else None,
                   curated["kommentar"] or None)
+        if (values[0] == "unidentified") != (values[1] == "unidentified"):
+            sys.exit(f"{context}: niva '{curated['niva']}' and identifiering '{curated['identifiering']}' do not match. "
+                     "Use niva 'oidentifierad' only together with identifiering 'ej identifierad'; "
+                     "a guessed place gets a real level (plats, socken, harad or landskap)")
         connection.execute(
             "UPDATE place SET level=?, identification=?, uncertainty_radius_km=?, comment=? WHERE place_id=?",
             (*values, place_id))

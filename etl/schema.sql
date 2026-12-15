@@ -26,7 +26,10 @@ CREATE TABLE place (
   identification        TEXT CHECK (identification IN ('certain','probable','guess','unidentified')),
   uncertainty_radius_km REAL,
   comment               TEXT,
-  review_reason         TEXT
+  review_reason         TEXT,
+  -- Level 'unidentified' if and only if identification 'unidentified', and then no display point.
+  CHECK ((level = 'unidentified') = (identification = 'unidentified')),
+  CHECK (level <> 'unidentified' OR is_identified = 0)
 );
 CREATE TABLE charter (
   charter_id            INTEGER PRIMARY KEY,
