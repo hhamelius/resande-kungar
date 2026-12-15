@@ -19,8 +19,10 @@ SWEDISH_VALUES = {
     "date_precision": {"day": "dag", "month": "manad", "year": "ar", "range": "intervall"},
     "place_evidence": {"in_charter": "i_brevet", "sdhk_place_field": "sdhk_ortfalt", "inferred": "harledd", "book_only": "endast_bok", "missing": "saknas"},
     "certainty": {"high": "hög", "medium": "medel", "low": "låg", "missing": "saknas"},
-    "level": {"place": "plats", "parish": "socken", "hundred": "harad", "province": "landskap",
-              "unidentified": "oidentifierad"},
+    # The frozen map has a single level (ort_niva). It gets the location precision; an 'area'
+    # is shown like a province (an uncertain region), 'unknown' as unidentified.
+    "location_precision": {"place": "plats", "parish": "socken", "hundred": "harad", "province": "landskap",
+                           "area": "landskap", "unknown": "oidentifierad"},
     "identification": {"certain": "säker", "probable": "trolig", "guess": "gissning", "unidentified": "ej identifierad"},
     "status": {"yes": "ja", "no": "nej", "unknown": "okänt"},
 }
@@ -52,11 +54,11 @@ def main():
         "sakerhet_koord": swedish("certainty", c["coordinate_certainty"]),
         "sakerhet_text": c["certainty_source_text"], "mottagare_innehall": c["recipient_and_content"],
         "anmarkning": c["note"], "ort": c["place_name"], "lat": c["latitude"], "lon": c["longitude"],
-        "ort_niva": swedish("level", c["level"]), "ort_identifiering": swedish("identification", c["identification"]),
+        "ort_niva": swedish("location_precision", c["location_precision"]), "ort_identifiering": swedish("identification", c["identification"]),
         "radie_km": c["uncertainty_radius_km"], "ort_kommentar": c["comment"], "ort_granska": c["review_reason"],
         "utfardare": c["issuers"].split(","), "stromberg": swedish("status", c["in_stromberg"]),
     } for c in rows(connection, """
-        SELECT c.*, p.name AS place_name, p.latitude, p.longitude, p.level, p.identification,
+        SELECT c.*, p.name AS place_name, p.latitude, p.longitude, p.location_precision, p.identification,
                p.uncertainty_radius_km, p.comment, p.review_reason,
                (SELECT group_concat(ruler_id) FROM charter_issuer WHERE charter_id = c.charter_id) AS issuers,
                (SELECT status FROM charter_source WHERE charter_id = c.charter_id AND source = 'Strömberg'

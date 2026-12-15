@@ -17,7 +17,7 @@ Alla anrop är läsande och ligger under `/api/v1`.
 
 ## Principer
 
-- Grundprincipen gäller även här. Datum är intervall med precision, och API:t lämnar aldrig ut någon mittpunkt. Ordningen i resvägen räknas fram efter intervallens mittpunkter men sparas inte. Platser har nivå, identifiering och osäkerhetsradie, och koordinaten är en visningspunkt.
+- Grundprincipen gäller även här. Datum är intervall med precision, och API:t lämnar aldrig ut någon mittpunkt. Ordningen i resvägen räknas fram efter intervallens mittpunkter men sparas inte. Platser har ortstyp, lägesprecision, identifiering och osäkerhetsradie, och koordinaten är en visningspunkt.
 - Värden som saknas i källorna är `null`, aldrig gissade.
 - JSON-namnen är camelCase och kodvärdena är engelska, desamma som i databasen. Fritext från källorna lämnas ut som den står.
 - Fel returneras som Problem Details (RFC 9457).

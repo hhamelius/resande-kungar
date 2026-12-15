@@ -1,6 +1,6 @@
 -- Travelling kings: data model (SQLite), built by build_database.py.
 -- Constraints (CHECK/NOT NULL) mirror db/migrations/ so that errors in the CSV files are
--- caught already when building. Exception: place.level and place.identification are set in
+-- caught already when building. Exception: place.place_type, place.location_precision and place.identification are set in
 -- a second pass in the build script and therefore cannot be NOT NULL here; Postgres requires them.
 CREATE TABLE dynasty (
   dynasty_id INTEGER PRIMARY KEY,
@@ -22,11 +22,18 @@ CREATE TABLE place (
   latitude              REAL,              -- display point, not an exact location
   longitude             REAL,
   is_identified         INTEGER NOT NULL CHECK (is_identified IN (0, 1)),
-  level                 TEXT CHECK (level IN ('place','parish','hundred','province','unidentified')),
+  place_type            TEXT CHECK (place_type IN ('place','parish','hundred','province')),
+  location_precision    TEXT CHECK (location_precision IN ('place','parish','hundred','province','area','unknown')),
   identification        TEXT CHECK (identification IN ('certain','probable','guess','unidentified')),
   uncertainty_radius_km REAL,
   comment               TEXT,
-  review_reason         TEXT
+  review_reason         TEXT,
+  -- The precision is never finer than the type (see db/migrations/V3).
+  CHECK (location_precision IN ('area','unknown')
+         OR instr('place parish hundred province', location_precision)
+            >= instr('place parish hundred province', place_type)),
+  CHECK ((location_precision = 'unknown') = (identification = 'unidentified')),
+  CHECK (location_precision <> 'unknown' OR is_identified = 0)
 );
 CREATE TABLE charter (
   charter_id            INTEGER PRIMARY KEY,
@@ -72,7 +79,8 @@ CREATE INDEX charter_place ON charter(place_id);
 CREATE VIEW itinerary AS
 SELECT c.charter_id, c.sdhk_id, c.date_from, c.date_to, c.date_precision,
        r.ruler_id, r.name AS ruler_name, r.role, d.name AS dynasty_name,
-       p.name AS place_name, p.latitude, p.longitude, p.level AS place_level,
+       p.name AS place_name, p.latitude, p.longitude, p.place_type,
+       p.location_precision AS place_location_precision,
        p.identification AS place_identification, p.uncertainty_radius_km,
        p.review_reason AS place_review_reason, c.place_evidence, c.place_certainty,
        c.coordinate_certainty,
