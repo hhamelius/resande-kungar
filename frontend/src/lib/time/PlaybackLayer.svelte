@@ -20,10 +20,22 @@
   <g
     class="light {light.phase}"
     transform="translate({x + (rulerOffsets.get(light.rulerId) ?? 0) / scale},{y})"
-    opacity={light.phase === "fading" ? 0 : light.uncertain ? 0.6 : 1}
+    opacity={light.phase === "fading" ? 0 : 1}
     in:fade={{ duration: 250 }}
   >
-    <circle r={7 / scale} fill={rulerColors.get(light.rulerId)} stroke="#fff" stroke-width={1.5 / scale} />
+    {#if light.uncertain}
+      <!-- An uncertain place is drawn hollow and dashed, as on the map, so it does not look like a known position. -->
+      <circle
+        r={7 / scale}
+        fill="#fff"
+        fill-opacity="0.7"
+        stroke={rulerColors.get(light.rulerId)}
+        stroke-width={2.5 / scale}
+        stroke-dasharray="{3 / scale} {2 / scale}"
+      />
+    {:else}
+      <circle r={7 / scale} fill={rulerColors.get(light.rulerId)} stroke="#fff" stroke-width={1.5 / scale} />
+    {/if}
     <text dx={10 / scale} dy={4 / scale} style:font-size="{13 / scale}px">{shortPlaceName(light.place.name)}</text>
   </g>
 {/each}
