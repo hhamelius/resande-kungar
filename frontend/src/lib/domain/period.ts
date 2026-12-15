@@ -20,10 +20,12 @@ export function periodForRulers(rulers: Ruler[], rulerIds: ReadonlySet<string>, 
   const ends = chosen.map((ruler) => ruler.reignEnd);
   const knownStarts = starts.filter((year): year is number => year != null);
   const knownEnds = ends.filter((year): year is number => year != null);
-  return {
+  const period = {
     fromYear: knownStarts.length === starts.length ? Math.max(whole.fromYear, Math.min(...knownStarts) - 1) : whole.fromYear,
     toYear: knownEnds.length === ends.length ? Math.min(whole.toYear, Math.max(...knownEnds) + 1) : whole.toYear,
   };
+  // Reigns that lie wholly outside the years of the data leave no period, so the whole one is shown.
+  return period.fromYear <= period.toYear ? period : whole;
 }
 
 /**

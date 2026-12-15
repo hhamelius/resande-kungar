@@ -19,6 +19,11 @@ describe("periodForRulers", () => {
     expect(periodForRulers(rulers, new Set(["johan_sverkersson", "birger_magnusson"]), whole)).toEqual(whole);
   });
 
+  it("gives the whole period when the reigns lie outside the years of the data", () => {
+    const later = [...rulers, ruler({ id: "later", reignStart: 1400, reignEnd: 1410 })];
+    expect(periodForRulers(later, new Set(["later"]), whole)).toEqual(whole);
+  });
+
   it("leaves a side open when one chosen reign is unknown there", () => {
     expect(periodForRulers(rulers, new Set(["magnus_ladulas", "unknown_reign"]), whole)).toEqual(whole);
   });
