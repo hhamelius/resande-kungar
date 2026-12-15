@@ -82,7 +82,9 @@ paths:
         The ruler's charters in travel order, each with its place. The order is by the midpoint
         of each date range, which is only an ordering for display: charters dated to a year or
         a range get an uncertain position in it. The midpoint itself is not returned.
-        Charters without a known place are included, so that gaps stay visible.
+        Ties are ordered by `date.from`, then by charter `id`, so that every client shows the
+        same order. Charters without a known place are included, so that gaps stay visible.
+        A charter with several issuers appears once in the itinerary of each issuing ruler.
       parameters:
         - $ref: "#/components/parameters/RulerId"
         - $ref: "#/components/parameters/From"
@@ -354,7 +356,9 @@ components:
         coordinateCertainty: { $ref: "#/components/schemas/Certainty" }
         inStromberg:
           $ref: "#/components/schemas/SourceStatus"
-          description: Whether the charter is in Strömberg's book.
+          description: |
+            Whether the charter is in Strömberg's book. A charter with no Strömberg row in the
+            source data is returned as `unknown`, never guessed as `yes` or `no`.
         recipientAndContent: { type: [string, "null"] }
         note: { type: [string, "null"] }
         sources:
