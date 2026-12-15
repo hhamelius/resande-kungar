@@ -104,7 +104,7 @@ Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbe
 4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend. *(klart, se `api/README.md`)*
 5. **Backend i Java** (Quarkus) som implementerar kontraktet, med kontraktstester mot en riktig Postgres. *(klart, se `backend/README.md`)*
 6. **Frontend** i Svelte + TypeScript; d3-kartan portas. *(klart, se `frontend/README.md`)*
-7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR. *(images: se "Färdiga images från GitHub")*
+7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR. *(påbörjat: images byggs och publiceras, se "Färdiga images från GitHub"; backendens tester körs, frontendens återstår i #21)*
 8. **Deploy till Hetzner** med Docker Compose + Caddy, via SSH vid merge till `main`. Ett första skelett kan gå ut redan efter steg 3–4.
 9. **Agenter.** En agent för backend och databas, en för frontend, med issues som arbetskö. Startas en i taget så att kostnaden kan följas.
 
