@@ -109,8 +109,10 @@ paths:
       parameters:
         - name: rulerId
           in: query
-          description: Only charters issued by this ruler (alone or together with others).
-          schema: { type: string }
+          description: |
+            Only charters issued by this ruler (alone or together with others). An unknown id
+            gives an empty list; an id that does not match the pattern gives 400.
+          schema: { type: string, pattern: "^[a-z0-9_]+$" }
         - name: placeId
           in: query
           schema: { type: integer }
