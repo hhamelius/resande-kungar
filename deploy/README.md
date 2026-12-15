@@ -7,6 +7,7 @@ Driftsättning på Hetzner-servern (steg 8): samma tjänster som `../compose.yam
 | `compose.yaml` | Postgres, Flyway, etl, backend, frontend och Caddy. Bara Caddy (port 80 och 443) nås utifrån. |
 | `Caddyfile` | Skickar allt för `SITE_ADDRESS` vidare till frontenden, som i sin tur skickar `/api` till backenden. |
 | `.env.example` | Mall för `.env` med inställningarna. Den riktiga `.env` ligger bara på servern och aldrig i git. |
+| `deploy.sh` | Byter till en viss version (`IMAGE_TAG`), startar om stacken och väntar på att data laddats. Körs på servern av deployjobbet. |
 
 Skillnader mot den lokala `compose.yaml`:
 
@@ -29,13 +30,58 @@ GitHub Actions (`.github/workflows/deploy-stack.yml`) gör samma sak på varje P
 
 ## Första uppsättningen på servern (för hand)
 
-Det här görs en gång. Den automatiska deployen vid merge till `main` kommer i #25 och bygger på samma katalog.
+Det här görs en gång. Därefter sköter den automatiska deployen resten (nästa avsnitt).
 
 1. **DNS:** en A-post (och AAAA om servern har IPv6) för `kungar.hahamelius.se` som pekar på serverns adress. Caddy kan inte hämta något certifikat förrän posten finns.
 2. **Brandvägg:** port 80 och 443 (tcp, och 443/udp för HTTP/3) öppna in till servern.
 3. **Docker:** Docker Engine med Compose-tillägget (`docker compose version` ska fungera).
 4. **Filerna:** lägg `deploy/` och `db/migrations/` från repot i en katalog på servern, till exempel `/srv/resande-kungar/`, med samma struktur.
 5. **Inställningar:** `cp deploy/.env.example deploy/.env`, fyll i `POSTGRES_PASSWORD` (`openssl rand -hex 32`) och låt `SITE_ADDRESS=kungar.hahamelius.se` stå kvar. `chmod 600 deploy/.env`.
-6. **Starta:** `docker compose -f deploy/compose.yaml up -d` i katalogen. Efter någon minut svarar <https://kungar.hahamelius.se>.
+6. **Starta:** `deploy/deploy.sh latest` i katalogen. Efter någon minut svarar <https://kungar.hahamelius.se>.
 
 Lösenordet behöver inte finnas någon annanstans än i `.env` på servern. Byts det i efterhand måste det också bytas i Postgres, eftersom Postgres bara läser `POSTGRES_PASSWORD` när databasen skapas första gången.
+
+## Automatisk deploy
+
+`.github/workflows/deploy.yml` körs när `images.yml` har publicerat images för en commit på `main`. Det loggar in på servern med SSH, kopierar `deploy/` och `db/migrations/` till `/srv/resande-kungar/` (utan att röra `.env`), kör `deploy/deploy.sh <commitens sha>` och kontrollerar sedan att kartan och API:t svarar på <https://kungar.hahamelius.se>. Går något fel blir körningen röd. Misslyckas dataladdningen fortsätter backenden med föregående data.
+
+Samma deploy kan köras för hand från fliken Actions (Deploy → Run workflow), och en tidigare version körs med `deploy/deploy.sh <äldre sha>` på servern.
+
+### Det här behöver Henrik göra (en gång)
+
+På servern (efter stegen ovan, med `/srv/resande-kungar` som katalog):
+
+1. Skapa en användare för deployen och ge den Docker och katalogen. Gruppen `docker` ger i praktiken root-rättigheter, så nyckeln ska bara användas till detta.
+
+       sudo adduser --disabled-password --gecos "" deploy
+       sudo usermod -aG docker deploy
+       sudo chown -R deploy:deploy /srv/resande-kungar
+
+2. Se till att `rsync` finns: `sudo apt install rsync`.
+
+På din egen dator:
+
+3. Skapa ett nyckelpar bara för deployen och lägg den publika nyckeln hos `deploy` på servern:
+
+       ssh-keygen -t ed25519 -N "" -C "github-deploy resande-kungar" -f deploy_key
+       ssh-copy-id -i deploy_key.pub deploy@<serverns adress>
+
+4. Hämta serverns värdnyckel (kontrollera att fingeravtrycket stämmer med det servern visar för `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`):
+
+       ssh-keyscan -t ed25519 <serverns adress>
+
+I GitHub (Settings → Environments):
+
+5. Skapa miljön `production`. Under "Deployment branches and tags" väljer du bara `main`. Vill du godkänna varje deploy kryssar du i "Required reviewers" och lägger till dig själv.
+6. Lägg in fyra hemligheter i miljön `production`:
+
+   | Hemlighet | Värde |
+   |---|---|
+   | `DEPLOY_HOST` | serverns adress (ip eller värdnamn) |
+   | `DEPLOY_USER` | `deploy` |
+   | `DEPLOY_SSH_KEY` | innehållet i `deploy_key` (den privata nyckeln) |
+   | `DEPLOY_KNOWN_HOSTS` | raden från `ssh-keyscan` |
+
+   Radera sedan `deploy_key` från datorn, eller spara den i en lösenordshanterare.
+
+Till sist: kör Deploy → Run workflow i Actions en gång och kontrollera att den blir grön.

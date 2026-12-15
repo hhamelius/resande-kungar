@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Switches the stack to the given images and restarts it. Run on the server by the deploy job
+# (.github/workflows/deploy.yml), and locally by deploy-stack.yml with "latest".
+#   deploy/deploy.sh <full commit sha from main | latest>
+# The tag is written to deploy/.env, so that a later "docker compose up" keeps this version.
+set -euo pipefail
+
+image_tag="${1:-}"
+if [[ ! "$image_tag" =~ ^([0-9a-f]{40}|latest)$ ]]; then
+  echo "Usage: $0 <full commit sha | latest>" >&2
+  exit 2
+fi
+
+cd "$(dirname "$0")"
+if [[ ! -f .env ]]; then
+  echo "deploy/.env is missing; create it from .env.example" >&2
+  exit 1
+fi
+
+if grep -q '^IMAGE_TAG=' .env; then
+  sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$image_tag/" .env
+else
+  echo "IMAGE_TAG=$image_tag" >> .env
+fi
+
+docker compose pull --quiet
+docker compose up -d --remove-orphans
+# Exits with etl's exit code. If loading fails, the backend keeps serving the previous data.
+docker compose wait etl
+# Old images are not needed; the previous version can be pulled again by its sha
+docker image prune --force
+echo "Running $image_tag"

@@ -12,12 +12,14 @@ on:
       - "deploy/**"
       - "db/migrations/**"
       - ".github/workflows/deploy-stack.yml"
+      - ".github/workflows/deploy.yml"
   push:
     branches: [main]
     paths:
       - "deploy/**"
       - "db/migrations/**"
       - ".github/workflows/deploy-stack.yml"
+      - ".github/workflows/deploy.yml"
 
 concurrency:
   group: deploy-stack-${{ github.ref }}
@@ -44,12 +46,9 @@ jobs:
             echo "IMAGE_TAG=latest"
           } > .env
 
+      # The same script the deploy job runs on the server; waits until etl has loaded the data
       - name: Start the stack
-        run: docker compose up -d
-
-      - name: Wait for the data loading
-        # Exits with the exit code of the etl container
-        run: docker compose wait etl
+        run: ./deploy.sh latest
 
       - name: The API answers through Caddy over HTTPS
         run: |
