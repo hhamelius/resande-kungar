@@ -35,9 +35,20 @@ Det här görs en gång. Därefter sköter den automatiska deployen resten (näs
 1. **DNS:** en A-post (och AAAA om servern har IPv6) för `kungar.hahamelius.se` som pekar på serverns adress. Caddy kan inte hämta något certifikat förrän posten finns.
 2. **Brandvägg:** port 80 och 443 (tcp, och 443/udp för HTTP/3) öppna in till servern.
 3. **Docker:** Docker Engine med Compose-tillägget (`docker compose version` ska fungera).
-4. **Filerna:** lägg `deploy/` och `db/migrations/` från repot i en katalog på servern, till exempel `/srv/resande-kungar/`, med samma struktur.
-5. **Inställningar:** `cp deploy/.env.example deploy/.env`, fyll i `POSTGRES_PASSWORD` (`openssl rand -hex 32`) och låt `SITE_ADDRESS=kungar.hahamelius.se` stå kvar. `chmod 600 deploy/.env`.
-6. **Starta:** `deploy/deploy.sh latest` i katalogen. Efter någon minut svarar <https://kungar.hahamelius.se>.
+4. **Katalog och inställningar:** deployjobbet kopierar själv `deploy/` och `db/migrations/` till `/srv/resande-kungar/`, så på servern behövs bara katalogen och `.env`:
+
+       sudo mkdir -p /srv/resande-kungar/deploy
+       cd /srv/resande-kungar/deploy
+       sudo tee .env >/dev/null <<EOF
+       SITE_ADDRESS=kungar.hahamelius.se
+       POSTGRES_PASSWORD=$(openssl rand -hex 32)
+       IMAGE_TAG=latest
+       EOF
+       sudo chmod 600 .env
+
+5. **Starta:** gör stegen i "Det här behöver Henrik göra" nedan och kör sedan Deploy → Run workflow i Actions. Efter någon minut svarar <https://kungar.hahamelius.se>.
+
+   Vill du starta för hand innan GitHub är klart: `git clone https://github.com/hhamelius/resande-kungar.git /srv/resande-kungar`, lägg `.env` som ovan och kör `deploy/deploy.sh latest` i `/srv/resande-kungar`.
 
 Lösenordet behöver inte finnas någon annanstans än i `.env` på servern. Byts det i efterhand måste det också bytas i Postgres, eftersom Postgres bara läser `POSTGRES_PASSWORD` när databasen skapas första gången.
 
