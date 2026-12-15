@@ -93,7 +93,15 @@
     firstHandle = period.fromYear;
     secondHandle = period.toYear + 1;
   });
-  const readHandles = () => onPeriodChange(periodBetweenHandles(firstHandle, secondHandle, wholePeriod));
+  // A moved handle and the new period are set in one event handler. With bind:value the handle was
+  // set in a listener of its own, and the effect above ran in between (before the period had
+  // changed) and moved the handle back, so the sliders could not be moved (#57).
+  function moveHandle(handle: "first" | "second", event: Event & { currentTarget: HTMLInputElement }) {
+    const value = event.currentTarget.valueAsNumber;
+    if (handle === "first") firstHandle = value;
+    else secondHandle = value;
+    onPeriodChange(periodBetweenHandles(firstHandle, secondHandle, wholePeriod));
+  }
 
   const playLabel = $derived(
     playback.status === "playing"
@@ -127,8 +135,8 @@
     min={wholePeriod.fromYear}
     max={wholePeriod.toYear + 1}
     step="1"
-    bind:value={firstHandle}
-    oninput={readHandles}
+    value={firstHandle}
+    oninput={(event) => moveHandle("first", event)}
   />
   <input
     type="range"
@@ -136,8 +144,8 @@
     min={wholePeriod.fromYear}
     max={wholePeriod.toYear + 1}
     step="1"
-    bind:value={secondHandle}
-    oninput={readHandles}
+    value={secondHandle}
+    oninput={(event) => moveHandle("second", event)}
   />
 </div>
 
