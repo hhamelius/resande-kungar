@@ -1,0 +1,6 @@
+# Caddy in front of the frontend (nginx), which in turn forwards /api to the backend.
+# SITE_ADDRESS is the domain (kungar.hahamelius.se on the server, localhost when testing).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}
