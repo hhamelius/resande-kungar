@@ -25,7 +25,57 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend i Quarkus med läsande API enligt kontraktet | Fungerar, se `backend/README.md` |
 | `frontend/` | Svelte + TypeScript, kartan portad från prototypen | Fungerar, se `frontend/README.md` |
+| `compose.yaml` | Hela stacken lokalt i Docker, se nedan | Fungerar |
 | `deploy/` | Docker Compose + Caddy för Hetzner-servern | Steg 8 |
+
+## Kör hela stacken lokalt
+
+Kräver Docker (på Mac: Docker Desktop, fungerar på både Apple Silicon och Intel). Från repots rot:
+
+    docker compose up --build -d
+
+Kartan finns sedan på <http://localhost:8000>. Första gången tar bygget några minuter, sedan går det fort.
+
+`compose.yaml` startar fem tjänster:
+
+| Tjänst | Gör |
+|---|---|
+| `postgres` | Postgres 17, lyssnar bara på `127.0.0.1:5432` (från `db/compose.yaml`) |
+| `flyway` | Kör migreringarna i `db/migrations/` och avslutar |
+| `etl` | Hämtar SDHK från releasen, bygger databasen från CSV-filerna och laddar Postgres, sedan avslutar den |
+| `backend` | Quarkus-API:t, på `127.0.0.1:8080` och via frontenden på `/api` |
+| `frontend` | Den byggda Svelte-sidan i nginx, som skickar `/api` vidare till backenden |
+
+Vanliga kommandon:
+
+    docker compose ps -a                      # status; flyway och etl ska ha "Exited (0)"
+    docker compose logs -f etl backend        # loggar
+    docker compose up --build -d etl          # ladda om data efter ändrade CSV-filer
+    docker compose up --build -d              # bygg om efter ändrad kod
+    docker compose down                       # stoppa (databasen sparas)
+    docker compose down -v                    # stoppa och töm databasen
+
+`etl` körs vid varje `up` och tömmer och fyller alla tabeller, så databasen följer alltid CSV-filerna. Lösenorden i filen gäller bara lokalt. Servern (steg 8) återanvänder images och tjänster men får egna hemligheter och Caddy framför frontenden.
+
+Vid allra första starten är kartan tom några sekunder, tills `etl` har laddat data. Därefter byts data i en enda transaktion, så API:t ser antingen de gamla eller de nya data.
+
+Bygget bygger inte om allt vid varje ändring. Docker sparar varje steg, så efter en ändring i frontendens kod görs bara `npm run build` om, och beroendena (`npm ci`, Maven) hämtas bara om när `package-lock.json` eller `pom.xml` ändras.
+
+### Utveckla med omladdning
+
+För att prova ändringar i koden snabbt körs den del man ändrar direkt på datorn, och resten i Docker. Då syns en ändring direkt utan att någon image byggs.
+
+**Bara frontenden** (kräver Node 22.12 eller senare, t.ex. `brew install node`). Backenden i Docker svarar på `127.0.0.1:8080`, dit utvecklingsservern skickar `/api`:
+
+    docker compose up --build -d              # hela stacken, om den inte redan körs
+    cd frontend && npm install && npm run dev # sidan på http://localhost:5173
+
+**Backenden också** (kräver dessutom Java 21, t.ex. `brew install --cask temurin@21`). Stoppa backenden i Docker så att port 8080 blir ledig:
+
+    docker compose stop backend
+    cd backend && ./mvnw quarkus:dev          # API:t på http://localhost:8080
+
+Backenden laddar om ändrad Java-kod vid nästa anrop, och frontenden uppdaterar sidan i webbläsaren direkt när en fil sparas. Se `backend/README.md` och `frontend/README.md`. Tillbaka till allt i Docker: avsluta processerna och kör `docker compose up --build -d`.
 
 Kom igång med prototypen:
 

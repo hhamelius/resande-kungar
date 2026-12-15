@@ -1,0 +1,4 @@
+data/sdhk/
+*.sqlite
+__pycache__/
+.venv/
