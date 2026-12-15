@@ -36,14 +36,18 @@ CREATE TABLE charter (
   date_precision        TEXT NOT NULL CHECK (date_precision IN ('day','month','year','range')),
   place_id              INTEGER REFERENCES place,
   place_source_text     TEXT,
-  place_evidence        TEXT NOT NULL CHECK (place_evidence IN ('in_charter','inferred','book_only','missing')),
+  place_evidence        TEXT NOT NULL CHECK (place_evidence IN ('in_charter','sdhk_place_field','inferred','book_only','missing')),
   place_certainty       TEXT NOT NULL CHECK (place_certainty IN ('high','medium','low','missing')),
   coordinate_certainty  TEXT NOT NULL CHECK (coordinate_certainty IN ('high','medium','low','missing')),
   certainty_source_text TEXT,
   recipient_and_content TEXT,
   note                  TEXT,
   CHECK (date_from <= date_to),
-  CHECK (date_precision <> 'day' OR date_from = date_to)
+  CHECK (date_precision <> 'day' OR date_from = date_to),
+  CHECK (date_precision <> 'month' OR (date_from = date(date_from, 'start of month')
+         AND date_to = date(date_from, 'start of month', '+1 month', '-1 day'))),
+  CHECK (date_precision <> 'year' OR (date_from = date(date_from, 'start of year')
+         AND date_to = date(date_from, 'start of year', '+1 year', '-1 day')))
 );
 CREATE TABLE charter_issuer (
   charter_id INTEGER REFERENCES charter,

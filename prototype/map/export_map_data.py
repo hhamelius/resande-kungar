@@ -17,7 +17,7 @@ OUTPUT_PATH = HERE / "karta_data.json"
 # English codes in the database -> Swedish values the prototype expects
 SWEDISH_VALUES = {
     "date_precision": {"day": "dag", "month": "manad", "year": "ar", "range": "intervall"},
-    "place_evidence": {"in_charter": "i_brevet", "inferred": "harledd", "book_only": "endast_bok", "missing": "saknas"},
+    "place_evidence": {"in_charter": "i_brevet", "sdhk_place_field": "sdhk_ortfalt", "inferred": "harledd", "book_only": "endast_bok", "missing": "saknas"},
     "certainty": {"high": "hög", "medium": "medel", "low": "låg", "missing": "saknas"},
     "level": {"place": "plats", "parish": "socken", "hundred": "harad", "province": "landskap",
               "unidentified": "oidentifierad"},
