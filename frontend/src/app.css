@@ -17,6 +17,7 @@
   --line: light-dark(#dde3e8, #24384a);
   --panel: light-dark(#ffffff, #132532);
   --review: #e07b00;
+  --review-text: light-dark(#b35f00, #f0a040);
 }
 
 * {
@@ -63,4 +64,19 @@ svg text {
   stroke-width: 3px;
   font-size: 12px;
   fill: var(--ink);
+}
+
+/* The orange "?" for places to review, in running text. */
+.review-mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--review);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  vertical-align: 1px;
 }
