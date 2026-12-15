@@ -120,7 +120,8 @@
 
       <g>
         {#each areas as marker (marker.place.id)}
-          {@const color = rulerColors.get(marker.rulerId)}
+          <!-- The radius belongs to the place, so a place shared by several rulers gets a neutral colour. -->
+          {@const color = marker.countAtPlace > 1 ? "var(--muted)" : rulerColors.get(marker.rulerId)}
           <path
             d={areaPath(marker)}
             fill={color}
@@ -157,7 +158,11 @@
             tabindex="0"
             aria-label={marker.place.name}
             onclick={() => onSelectPlace?.(marker.place, marker.charters)}
-            onkeydown={(event) => event.key === "Enter" && onSelectPlace?.(marker.place, marker.charters)}
+            onkeydown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onSelectPlace?.(marker.place, marker.charters);
+            }}
           >
             <circle
               r={6 / scale}

@@ -12,7 +12,7 @@
 
   onMount(async () => {
     try {
-      const [atlasData, coastlineResponse] = await Promise.all([loadAtlasData(), fetch("/coastline.json")]);
+      const [atlasData, coastlineResponse] = await Promise.all([loadAtlasData(), fetch(import.meta.env.BASE_URL + "coastline.json")]);
       if (!coastlineResponse.ok) throw new Error("Kunde inte läsa kustlinjen.");
       coastline = await coastlineResponse.json();
       data = atlasData;
@@ -25,15 +25,19 @@
   const colors = $derived(rulerColors(data?.rulers ?? []));
 
   // Until the side panel and time strip exist (#40, #41): everything is selected.
-  const selection: Selection = $derived({
-    rulerIds: new Set(data?.rulers.map((ruler) => ruler.id) ?? []),
-    fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
-    toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
-    onlyInStromberg: false,
-    onlyDayPrecision: false,
-    showUncertainPlaces: true,
-  });
-  const selectedItems = $derived(selectCharters(allItems, selection));
+  const selection: Selection | null = $derived(
+    data && allItems.length > 0
+      ? {
+          rulerIds: new Set(data.rulers.map((ruler) => ruler.id)),
+          fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
+          toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
+          onlyInStromberg: false,
+          onlyDayPrecision: false,
+          showUncertainPlaces: true,
+        }
+      : null,
+  );
+  const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
   const placeCount = $derived(new Set(locatedItems.map((item) => item.place.id)).size);
 </script>
@@ -52,7 +56,7 @@
 </header>
 
 <main class="band">
-  {#if data && coastline}
+  {#if selection && coastline}
     <AtlasMap
       {coastline}
       {allItems}
