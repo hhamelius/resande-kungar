@@ -1,0 +1,393 @@
+openapi: 3.1.0
+info:
+  title: Travelling kings API
+  version: 0.1.0
+  summary: Read-only API for where medieval Swedish rulers issued charters.
+  description: |
+    The contract between the backend (`backend/`) and the frontend (`frontend/`).
+    Changes to this file are made in a pull request of their own, which both sides then follow.
+
+    Core principle: the API never returns more precision than the sources give.
+    - Dates are always a range (`from`–`to`) with a `precision`. A charter dated only to a year
+      covers the whole year. No midpoint is returned; clients compute one for display if needed.
+    - A location is a display point, not a claimed exact position. How reliable it is is given by
+      `level`, `identification` and `uncertaintyRadiusKm`.
+    - Certainty is given separately for the place and for the coordinate.
+    - Values missing in the sources are `null`, never guessed.
+
+    Free text from the sources (names, roles, notes) is returned as written, which is usually Swedish.
+    JSON property names are camelCase; code values are lower-case English.
+  license:
+    name: CC BY 4.0 (SDHK data via Språkbanken)
+    url: https://creativecommons.org/licenses/by/4.0/
+servers:
+  - url: /api/v1
+
+tags:
+  - name: rulers
+  - name: charters
+  - name: places
+
+paths:
+  /dynasties:
+    get:
+      tags: [rulers]
+      operationId: listDynasties
+      summary: List dynasties
+      responses:
+        "200":
+          description: All dynasties, ordered by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Dynasty" }
+
+  /rulers:
+    get:
+      tags: [rulers]
+      operationId: listRulers
+      summary: List rulers
+      description: All rulers and other power holders (jarls, dukes, regents), ordered by start of reign.
+      responses:
+        "200":
+          description: The rulers.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Ruler" }
+
+  /rulers/{rulerId}:
+    get:
+      tags: [rulers]
+      operationId: getRuler
+      summary: Get one ruler
+      parameters:
+        - $ref: "#/components/parameters/RulerId"
+      responses:
+        "200":
+          description: The ruler.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ruler" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /rulers/{rulerId}/itinerary:
+    get:
+      tags: [rulers]
+      operationId: getItinerary
+      summary: Get a ruler's itinerary
+      description: |
+        The ruler's charters in travel order, each with its place. The order is by the midpoint
+        of each date range, which is only an ordering for display: charters dated to a year or
+        a range get an uncertain position in it. The midpoint itself is not returned.
+        Charters without a known place are included, so that gaps stay visible.
+      parameters:
+        - $ref: "#/components/parameters/RulerId"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: The itinerary.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Itinerary" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /charters:
+    get:
+      tags: [charters]
+      operationId: listCharters
+      summary: List charters
+      description: |
+        Charters ordered by `date.from`, then by id. Filters are combined with AND.
+        `from`/`to` select charters whose date range overlaps the given period.
+      parameters:
+        - name: rulerId
+          in: query
+          description: Only charters issued by this ruler (alone or together with others).
+          schema: { type: string }
+        - name: placeId
+          in: query
+          schema: { type: integer }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: precision
+          in: query
+          description: Only charters with one of these date precisions.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items: { $ref: "#/components/schemas/DatePrecision" }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 500 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: One page of charters.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CharterPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /charters/{charterId}:
+    get:
+      tags: [charters]
+      operationId: getCharter
+      summary: Get one charter
+      parameters:
+        - name: charterId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The charter.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Charter" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /places:
+    get:
+      tags: [places]
+      operationId: listPlaces
+      summary: List places
+      description: All places that occur in at least one charter, ordered by name.
+      parameters:
+        - name: needsReview
+          in: query
+          description: true gives only places with a review reason, false only those without.
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: The places.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Place" }
+
+  /places/{placeId}:
+    get:
+      tags: [places]
+      operationId: getPlace
+      summary: Get one place
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The place.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Place" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  parameters:
+    RulerId:
+      name: rulerId
+      in: path
+      required: true
+      description: Stable text id, e.g. `magnus_ladulas`.
+      schema: { type: string, pattern: "^[a-z0-9_]+$" }
+      example: magnus_ladulas
+    From:
+      name: from
+      in: query
+      description: Start of the period (inclusive). Charters whose date range overlaps the period are included.
+      schema: { type: string, format: date }
+    To:
+      name: to
+      in: query
+      description: End of the period (inclusive).
+      schema: { type: string, format: date }
+
+  responses:
+    NotFound:
+      description: No such resource.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    BadRequest:
+      description: Invalid parameter, e.g. a malformed date or `from` after `to`.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    Dynasty:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string, examples: ["Folkungaätten"] }
+
+    Ruler:
+      type: object
+      required: [id, name, role, isFormalRuler, dynasty, reignStart, reignEnd, note]
+      properties:
+        id: { type: string, examples: ["magnus_ladulas"] }
+        name: { type: string, examples: ["Magnus Ladulås"] }
+        role:
+          type: [string, "null"]
+          description: As written in the source data, e.g. "kung", "jarl", "hertig".
+        isFormalRuler:
+          type: boolean
+          description: false for power holders who were not formally regents, e.g. Birger jarl or the dukes.
+        dynasty:
+          oneOf:
+            - $ref: "#/components/schemas/Dynasty"
+            - type: "null"
+        reignStart: { type: [integer, "null"], description: Year. }
+        reignEnd: { type: [integer, "null"], description: Year. }
+        note: { type: [string, "null"] }
+
+    DatePrecision:
+      type: string
+      enum: [day, month, year, range]
+      description: |
+        `day`: from = to. `month`: exactly one calendar month. `year`: exactly one calendar year.
+        `range`: any other range.
+
+    DateRange:
+      type: object
+      required: [from, to, precision]
+      properties:
+        from: { type: string, format: date, description: Earliest possible day. }
+        to: { type: string, format: date, description: Latest possible day. }
+        precision: { $ref: "#/components/schemas/DatePrecision" }
+
+    Certainty:
+      type: string
+      enum: [high, medium, low, missing]
+
+    Location:
+      type: object
+      description: Display point. Not a claimed exact position.
+      required: [latitude, longitude]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+
+    Place:
+      type: object
+      required: [id, name, location, level, identification, uncertaintyRadiusKm, comment, reviewReason]
+      properties:
+        id: { type: integer }
+        name: { type: string, examples: ["Kungsåra"] }
+        location:
+          description: null when the place is not identified.
+          oneOf:
+            - $ref: "#/components/schemas/Location"
+            - type: "null"
+        level:
+          type: string
+          enum: [place, parish, hundred, province, unidentified]
+          description: What the location stands for. `hundred` is a härad, `province` a landskap.
+        identification:
+          type: string
+          enum: [certain, probable, guess, unidentified]
+        uncertaintyRadiusKm:
+          type: [number, "null"]
+          minimum: 0
+          description: Approximate radius around the display point within which the place lies.
+        comment: { type: [string, "null"] }
+        reviewReason:
+          type: [string, "null"]
+          description: Why the place needs review. null when it does not.
+
+    PlaceEvidence:
+      type: string
+      enum: [in_charter, sdhk_place_field, inferred, book_only, missing]
+      description: |
+        How the place is attested. `in_charter`: stated in the charter text. `sdhk_place_field`:
+        from SDHK's place field. `inferred`: derived, e.g. from a related charter.
+        `book_only`: only in Strömberg's book. `missing`: unknown.
+
+    SourceStatus:
+      type: string
+      enum: ["yes", "no", "unknown"]
+
+    CharterSource:
+      type: object
+      required: [source, status, detail]
+      properties:
+        source: { type: string, examples: ["SDHK", "Strömberg"] }
+        status: { $ref: "#/components/schemas/SourceStatus" }
+        detail: { type: [string, "null"] }
+
+    Charter:
+      type: object
+      required: [id, sdhkId, date, issuers, place, placeEvidence, placeSourceText, placeCertainty,
+                 coordinateCertainty, inStromberg, recipientAndContent, note, sources]
+      properties:
+        id: { type: integer }
+        sdhkId:
+          type: [integer, "null"]
+          description: Number in Svenskt Diplomatariums huvudkartotek. null for charters known only from the book.
+        date: { $ref: "#/components/schemas/DateRange" }
+        issuers:
+          type: array
+          minItems: 1
+          description: Ids of the issuing rulers. Joint charters have several.
+          items: { type: string }
+        place:
+          description: null when the place is unknown.
+          oneOf:
+            - $ref: "#/components/schemas/Place"
+            - type: "null"
+        placeEvidence: { $ref: "#/components/schemas/PlaceEvidence" }
+        placeSourceText:
+          type: [string, "null"]
+          description: How the place is attested, as written in the source data, e.g. 'i brevet "Datum Stokholm"'.
+        placeCertainty: { $ref: "#/components/schemas/Certainty" }
+        coordinateCertainty: { $ref: "#/components/schemas/Certainty" }
+        inStromberg:
+          $ref: "#/components/schemas/SourceStatus"
+          description: Whether the charter is in Strömberg's book.
+        recipientAndContent: { type: [string, "null"] }
+        note: { type: [string, "null"] }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/CharterSource" }
+
+    CharterPage:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Charter" }
+        total: { type: integer, description: Number of charters matching the filters. }
+        limit: { type: integer }
+        offset: { type: integer }
+
+    Itinerary:
+      type: object
+      required: [ruler, stops]
+      properties:
+        ruler: { $ref: "#/components/schemas/Ruler" }
+        stops:
+          type: array
+          description: The ruler's charters in travel order (see the operation description).
+          items: { $ref: "#/components/schemas/Charter" }
+
+    Problem:
+      type: object
+      description: Problem details (RFC 9457).
+      required: [title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
