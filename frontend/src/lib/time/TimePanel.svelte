@@ -44,6 +44,14 @@
   const height = $derived(rulers.length * ROW_HEIGHT + AXIS_HEIGHT + 6);
 
   // The axis runs from the start of the first year to the end of the last.
+  /** The part of a known reign that lies on the axis, so the bar does not cover the names; null if none. */
+  function reignWithinAxis(ruler: Ruler): { from: number; to: number } | null {
+    if (ruler.reignStart == null || ruler.reignEnd == null) return null;
+    const from = Math.max(wholePeriod.fromYear, ruler.reignStart);
+    const to = Math.min(wholePeriod.toYear + 1, ruler.reignEnd + 1);
+    return from < to ? { from, to } : null;
+  }
+
   function x(fractionalYear: number): number {
     const span = wholePeriod.toYear + 1 - wholePeriod.fromYear;
     return labelWidth + ((fractionalYear - wholePeriod.fromYear) / span) * (width - RIGHT_MARGIN - labelWidth);
@@ -164,11 +172,12 @@
         >
           <title>{shownAlone(ruler.id) ? "Visa alla" : `Visa bara ${ruler.name}`}</title>
           <rect class="row-background" x="0" y={y - ROW_HEIGHT / 2} {width} height={ROW_HEIGHT} fill="transparent" />
-          {#if ruler.reignStart != null && ruler.reignEnd != null}
+          {#if reignWithinAxis(ruler)}
+            {@const reignOnAxis = reignWithinAxis(ruler)!}
             <rect
-              x={x(ruler.reignStart)}
+              x={x(reignOnAxis.from)}
               y={y - 5}
-              width={x(ruler.reignEnd + 1) - x(ruler.reignStart)}
+              width={x(reignOnAxis.to) - x(reignOnAxis.from)}
               height="10"
               fill={color}
               opacity="0.15"

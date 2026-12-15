@@ -82,10 +82,12 @@
       : null,
   );
 
-  // The details panel shows charters from the selection it was opened in, so it is closed when the selection changes.
+  // The details panel shows charters from the selection it was opened in, so it is closed when the selection
+  // changes. A message about an earlier playback no longer applies either.
   $effect.pre(() => {
     void selection;
     details = null;
+    playbackMessage = null;
   });
   const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
