@@ -5,7 +5,7 @@ Den ursprungliga kartprototypen (d3, en HTML-fil). Den ligger kvar som referens 
 Kör lokalt:
 
     cd etl && python3 build_database.py
-    cd ../prototype/karta && python3 export_map_data.py
+    cd ../prototype/map && python3 export_map_data.py
     python3 -m http.server 8000   # öppna http://localhost:8000
 
-Fristående offlinefil: `python3 build_standalone.py` i `prototype/karta/` skriver `resande_kungar.html`.
+Fristående offlinefil: `python3 build_standalone.py` i `prototype/map/` skriver `resande_kungar.html`.

@@ -4,11 +4,11 @@ Projektet visualiserar var medeltida svenska kungar befann sig, utifrån var de 
 
 ## Språk
 
-- **All kod är på engelska**: filnamn för kod, funktioner, variabler, tabeller, kolumner, kodvärden i databasen (t.ex. `high`, `parish`, `day`) och kommentarer i koden.
+- **All kod är på engelska**: fil- och katalognamn (även för CSV-filer), funktioner, variabler, tabeller, kolumner, kodvärden i databasen (t.ex. `high`, `parish`, `day`) och kommentarer i koden.
 - **Undvik förkortningar** i namn. Skriv `coordinate_certainty`, `uncertainty_radius_km`, `connection`, inte `koord`, `radie`, `con`. Vedertagna förkortningar som `id`, `url`, `sdhk` och `km` går bra.
 - **Svenska** gäller för dokumentation (README-filer), commit-meddelanden, PR-beskrivningar och text som visas för användaren.
-- **Källdata** behåller sitt språk. De handredigerade CSV-filerna har svenska kolumnnamn och värden, och fritext från källorna (t.ex. roll, anmärkning, ortnamn) lagras som den står. ETL-koden översätter kodvärden till engelska.
-- `prototype/karta/index.html` är frusen som referens och undantas.
+- **Källdata** behåller sitt språk. De handredigerade CSV-filerna har engelska filnamn men svenska kolumnnamn och värden, och fritext från källorna (t.ex. roll, anmärkning, ortnamn) lagras som den står. ETL-koden översätter kodvärden till engelska.
+- `prototype/map/index.html` är frusen som referens och undantas, liksom filnamnen den läser (`karta_data.json`). Filnamnen i SDHK-releasen (`sdhk_brev.csv.bz2`) ändras först vid nästa release.
 
 ## Grundprincip: spara aldrig påhittad precision
 

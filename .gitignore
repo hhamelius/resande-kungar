@@ -1,10 +1,10 @@
 # Rådata: hämtas från GitHub-releasen med etl/fetch_sdhk.sh
 etl/data/sdhk/
 
-# Genererat av etl/build_database.py, prototype/karta/export_map_data.py och prototype/karta/build_standalone.py
+# Genererat av etl/build_database.py, prototype/map/export_map_data.py och prototype/map/build_standalone.py
 *.sqlite
-prototype/karta/karta_data.json
-prototype/karta/resande_kungar.html
+prototype/map/karta_data.json
+prototype/map/resande_kungar.html
 
 # Verktyg och OS
 __pycache__/

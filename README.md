@@ -19,7 +19,7 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | Mapp | Innehåll | Status |
 |---|---|---|
 | `etl/` | Python-skript som bygger databasen från de kurerade CSV-filerna, plus datamodellen | Fungerar (SQLite) |
-| `etl/data/` | Kurerade brevlistor per regent (`*_brev.csv`) | Fungerar |
+| `etl/data/` | Kurerade brevlistor per regent (`*_charters.csv`) | Fungerar |
 | `prototype/` | Den första kartan (d3), referens för frontenden | Fungerar |
 | `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend (Quarkus föreslaget) med läsande API | Steg 5 |
@@ -30,7 +30,7 @@ Kom igång med prototypen:
 
     cd etl && ./fetch_sdhk.sh          # valfritt: hela SDHK till tabellen sdhk_record
     python3 build_database.py
-    cd ../prototype/karta && python3 export_map_data.py && python3 -m http.server 8000
+    cd ../prototype/map && python3 export_map_data.py && python3 -m http.server 8000
 
 ## Plan
 

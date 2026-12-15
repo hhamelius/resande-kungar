@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds resande_kungar.sqlite from all data/*_brev.csv files and regenter.csv.
+"""Builds resande_kungar.sqlite from all data/*_charters.csv files and rulers.csv.
 
 Run again whenever the CSV files change: the database is rebuilt from scratch every
 time and the CSV files are never modified.
@@ -86,7 +86,7 @@ def stromberg_status(text):
 
 
 def main():
-    rulers = list(csv.DictReader(open(HERE / "regenter.csv", encoding="utf-8")))
+    rulers = list(csv.DictReader(open(HERE / "rulers.csv", encoding="utf-8")))
     ruler_by_alias = {}
     for ruler in rulers:
         for alias in {ruler["namn"], ruler["alias"], ruler["regent_id"]}:
@@ -109,8 +109,8 @@ def main():
     warnings = []
     place_ids = {}
     charter_id_by_sdhk = {}
-    # tillagg_brev.csv: charters the per-ruler CSV files missed (those files are never changed)
-    for source_file in sorted(DATA_DIR.glob("*_brev.csv")) + [HERE / "tillagg_brev.csv"]:
+    # additional_charters.csv: charters the per-ruler CSV files missed (those files are never changed)
+    for source_file in sorted(DATA_DIR.glob("*_charters.csv")) + [HERE / "additional_charters.csv"]:
         if not source_file.exists(): continue
         for row in csv.DictReader(open(source_file, encoding="utf-8")):
             row = {key: (value or "").strip() for key, value in row.items()}
@@ -125,7 +125,7 @@ def main():
             elif source_file.name in ruler_by_source_file:
                 ruler_ids = [ruler_by_source_file[source_file.name]]
             else:
-                warnings.append(f"{source_file.name}: file missing from regenter.csv, skipping"); break
+                warnings.append(f"{source_file.name}: file missing from rulers.csv, skipping"); break
 
             place_name = row["ort"]
             has_coordinates = bool(row["lat"] and row["lon"])
@@ -165,32 +165,33 @@ def main():
                 charter_id, "Strömberg", stromberg_status(row["stromberg_bok"]), row["stromberg_bok"] or None,
                 source_file.name))
 
-    # Place overrides for single charters (brev_ort.csv): when the same place name refers to
+    # Place overrides for single charters (charter_place_overrides.csv): when the same place name refers to
     # different places in different charters
-    if (HERE / "brev_ort.csv").exists():
-        for override in csv.DictReader(open(HERE / "brev_ort.csv", encoding="utf-8")):
+    overrides_file = HERE / "charter_place_overrides.csv"
+    if overrides_file.exists():
+        for override in csv.DictReader(open(overrides_file, encoding="utf-8")):
             place_name = override["ort"].strip()
             if place_name not in place_ids:
                 place_ids[place_name] = connection.execute(
                     "INSERT INTO place(name, is_identified) VALUES (?, 0)", (place_name,)).lastrowid
             updated = connection.execute("UPDATE charter SET place_id=? WHERE sdhk_id=?",
                                          (place_ids[place_name], int(override["sdhk_id"]))).rowcount
-            if not updated: warnings.append(f"brev_ort.csv: SDHK {override['sdhk_id']} does not exist")
+            if not updated: warnings.append(f"{overrides_file.name}: SDHK {override['sdhk_id']} does not exist")
 
-    # Geographic precision per place comes from orter.csv. Every place must be listed there:
+    # Geographic precision per place comes from places.csv. Every place must be listed there:
     # level, identification and radius are judgements that are never guessed by the script.
-    places_file = HERE / "orter.csv"
+    places_file = HERE / "places.csv"
     curated_places = {r["ort"]: r for r in csv.DictReader(open(places_file, encoding="utf-8"))}
     all_places = connection.execute("SELECT place_id, name FROM place ORDER BY name").fetchall()
     missing_places = [name for _, name in all_places if name not in curated_places]
     if missing_places:
         connection.close()
         DATABASE_PATH.unlink()
-        sys.exit("Places missing from orter.csv (add them with niva, identifiering and radie_km):\n  "
+        sys.exit("Places missing from places.csv (add them with niva, identifiering and radie_km):\n  "
                  + "\n  ".join(missing_places))
     for place_id, place_name in all_places:
         curated = curated_places[place_name]
-        context = f"orter.csv, '{place_name}'"
+        context = f"places.csv, '{place_name}'"
         values = (translate(LEVEL, curated["niva"], context),
                   translate(IDENTIFICATION, curated["identifiering"], context),
                   float(curated["radie_km"]) if curated["radie_km"] else None,
@@ -200,7 +201,7 @@ def main():
             (*values, place_id))
         connection.execute("UPDATE place SET review_reason=? WHERE place_id=?",
                            (curated.get("granska") or None, place_id))
-        # Coordinates in orter.csv replace or complete those in the per-ruler CSV (which is never changed).
+        # Coordinates in places.csv replace or complete those in the per-ruler CSV (which is never changed).
         # Charters that had no coordinate get a coordinate certainty derived from the place's identification
         # (rule kept from the prototype: certain -> high, otherwise medium; open question for the owner).
         if curated.get("lat") and curated.get("lon"):
@@ -212,7 +213,7 @@ def main():
                 (certainty, place_id))
 
     # SDHK metadata
-    sdhk_file = DATA_DIR / "sdhk" / "sdhk_brev.csv"
+    sdhk_file = DATA_DIR / "sdhk" / "sdhk_charters.csv"
     if sdhk_file.exists():
         connection.executemany("INSERT OR IGNORE INTO sdhk_record VALUES (?,?,?,?,?,?)", (
             (int(r["sdhk_id"]), r["sprak"], r["datum"], r["datum_fran"], r["datum_till"], r["ort"] or None)
