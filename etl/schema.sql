@@ -1,4 +1,7 @@
 -- Resande kungar: datamodell (SQLite)
+-- Villkoren (CHECK/NOT NULL) ska motsvara db/migrations/, så att fel fångas redan i bygg_databas.py.
+-- Undantag: ort.niva och ort.identifiering sätts i ett andra steg i skriptet och kan därför inte
+-- vara NOT NULL här; Postgres kräver dem.
 CREATE TABLE att (
   att_id   INTEGER PRIMARY KEY,
   namn     TEXT UNIQUE NOT NULL
@@ -18,8 +21,8 @@ CREATE TABLE ort (
   namn            TEXT UNIQUE NOT NULL,  -- normaliserat namn som i CSV
   lat REAL, lon REAL,                    -- visningspunkt (NULL = ej identifierad). Inte en exakt plats om niva > plats
   identifierad    INTEGER,               -- 1 om koordinat finns
-  niva            TEXT,                  -- plats, socken, harad, landskap, oidentifierad
-  identifiering   TEXT,                  -- säker, trolig, gissning, ej identifierad
+  niva            TEXT CHECK (niva IN ('plats','socken','harad','landskap','oidentifierad')),
+  identifiering   TEXT CHECK (identifiering IN ('säker','trolig','gissning','ej identifierad')),
   radie_km        REAL,                  -- ungefärlig osäkerhetsradie runt punkten
   kommentar       TEXT,
   granska         TEXT                   -- varför orten behöver ses över (tom = ok)
@@ -29,15 +32,17 @@ CREATE TABLE brev (
   sdhk_id         INTEGER UNIQUE,        -- NULL för brev som bara finns i boken
   datum_fran      TEXT NOT NULL,         -- ISO-datum, tidigaste möjliga
   datum_till      TEXT NOT NULL,         -- ISO-datum, senaste möjliga
-  datum_precision TEXT,                  -- dag, manad, ar, intervall
+  datum_precision TEXT NOT NULL CHECK (datum_precision IN ('dag','manad','ar','intervall')),
   ort_id          INTEGER REFERENCES ort,
   ort_kalla       TEXT,                  -- hur orten är belagd
-  ort_belagg      TEXT,                  -- i_brevet, harledd, endast_bok, saknas
-  sakerhet_ort    TEXT,                  -- hög/medel/låg
-  sakerhet_koord  TEXT,                  -- hög/medel/låg/saknas
+  ort_belagg      TEXT NOT NULL CHECK (ort_belagg IN ('i_brevet','harledd','endast_bok','saknas')),
+  sakerhet_ort    TEXT NOT NULL CHECK (sakerhet_ort IN ('hög','medel','låg','saknas')),
+  sakerhet_koord  TEXT NOT NULL CHECK (sakerhet_koord IN ('hög','medel','låg','saknas')),
   sakerhet_text   TEXT,                  -- originaltexten från CSV
   mottagare_innehall TEXT,
-  anmarkning      TEXT
+  anmarkning      TEXT,
+  CHECK (datum_fran <= datum_till),
+  CHECK (datum_precision <> 'dag' OR datum_fran = datum_till)
 );
 -- Ett brev kan ha flera utfärdare (t.ex. Valdemar och Birger jarl)
 CREATE TABLE brev_utfardare (
@@ -49,7 +54,7 @@ CREATE TABLE brev_utfardare (
 CREATE TABLE belagg (
   brev_id   INTEGER REFERENCES brev,
   kalla     TEXT,      -- 'SDHK', 'Strömberg'
-  status    TEXT,      -- ja / nej / okänt
+  status    TEXT CHECK (status IN ('ja','nej','okänt')),
   detalj    TEXT,
   kallfil   TEXT,      -- vilken CSV raden kom från
   PRIMARY KEY (brev_id, kalla, kallfil)

@@ -11,9 +11,13 @@ laddningen eller så ändras ingenting.
     python3 bygg_databas.py
     python3 ladda_postgres.py            # DATABASE_URL styr vart, se nedan
 
+Pekar DATABASE_URL på något annat än den lokala standarddatabasen måste
+--ja anges, så att en annan databas inte töms av misstag.
+
 Kräver psycopg (pip install -r requirements.txt).
 """
 import os, sqlite3, sys
+from urllib.parse import urlsplit
 from pathlib import Path
 
 import psycopg
@@ -31,6 +35,11 @@ def main():
     if not SQLITE.exists():
         sys.exit(f"{SQLITE.name} saknas. Kör bygg_databas.py först.")
     url = os.environ.get("DATABASE_URL", STANDARD_URL)
+    delar = urlsplit(url)
+    mal = f"{delar.hostname}:{delar.port or 5432}{delar.path}"
+    print(f"Mål: {mal} (alla tabeller töms och fylls på nytt)")
+    if url != STANDARD_URL and "--ja" not in sys.argv[1:]:
+        sys.exit("DATABASE_URL är inte den lokala standarddatabasen. Kör igen med --ja om du verkligen vill tömma den.")
     lite = sqlite3.connect(SQLITE)
     with psycopg.connect(url) as pg, pg.cursor() as cur:
         cur.execute("TRUNCATE " + ", ".join(TABELLER))
