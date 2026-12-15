@@ -36,8 +36,8 @@ Kom igång med prototypen:
 
 Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbetet sker i avgränsade steg:
 
-1. **GitHub-repo.** Nuvarande filer, README, CLAUDE.md, rådata som release. *(detta steg)*
-2. **AI-granskning av PR:er** med Claude Code GitHub Action. Därefter går alla ändringar via granskade PR:er.
+1. **GitHub-repo.** Nuvarande filer, README, CLAUDE.md, rådata som release. *(klart)*
+2. **AI-granskning av PR:er** med Claude Code GitHub Action (`.github/workflows/claude-granskning.yml`). Därefter går alla ändringar via granskade PR:er.
 3. **Databas: SQLite till Postgres.** Migreringar (Flyway), Postgres lokalt i Docker Compose, ETL laddar in data. Eventuellt PostGIS.
 4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend.
 5. **Backend i Java** som implementerar kontraktet, med tester.
