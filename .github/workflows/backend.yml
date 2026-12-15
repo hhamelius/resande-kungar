@@ -1,8 +1,8 @@
 name: Backend
 
-# Bygger backenden och kör testerna, inklusive kontraktstesterna mot api/openapi.yaml.
-# Testerna startar Postgres med Testcontainers (Docker finns på ubuntu-latest).
-# Steg 7 bygger vidare på detta med frontend och Docker-images.
+# Builds the backend and runs its tests, including the contract tests against api/openapi.yaml.
+# The tests start Postgres with Testcontainers (Docker is available on ubuntu-latest).
+# The frontend's tests run in frontend.yml and the Docker images are built in images.yml.
 
 on:
   pull_request:
