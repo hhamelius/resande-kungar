@@ -35,3 +35,15 @@ Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch]
 | `npm run check` | Bara typkontroll |
 | `npm test` | Enhetstester med Vitest |
 | `npm run preview` | Visar det byggda resultatet i `dist/` |
+
+## Uppbyggnad
+
+| Mapp | Innehåll |
+|---|---|
+| `src/lib/api/` | Den typade klienten och typerna från kontraktet |
+| `src/lib/data/` | Läser regenter, brev och orter från API:t |
+| `src/lib/domain/` | Regler utan d3 eller DOM: datum, ortens säkerhet, filter, besök och resvägar |
+| `src/lib/map/` | Kartan (Svelte + d3-geo och d3-zoom) |
+| `public/coastline.json` | Kustlinje och sjöar från Natural Earth (nutida), samma som i prototypen |
+
+Kartan ritas med Svelte. d3 används bara för projektion, geografiska former och zoom, så att det som ritas syns direkt i komponentens markup.

@@ -1,0 +1,66 @@
+/* Look from the prototype (prototype/map/index.html): an atlas plate of the realm.
+   Sea blue ground, pale land, one colour family per dynasty. Light and dark mode. */
+@import "@fontsource/hanken-grotesk/300.css";
+@import "@fontsource/hanken-grotesk/400.css";
+@import "@fontsource/hanken-grotesk/600.css";
+@import "@fontsource/hanken-grotesk/700.css";
+
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f7f8f9, #0c1a24);
+  --ink: light-dark(#14202a, #e6edf2);
+  --muted: light-dark(#5b6873, #93a3af);
+  --sea: light-dark(#cfe0ea, #10283a);
+  --land: light-dark(#fbfaf6, #1f2f3a);
+  --coast: light-dark(#9fb4c2, #38505f);
+  --lake: light-dark(#d9e7ef, #14304a);
+  --line: light-dark(#dde3e8, #24384a);
+  --panel: light-dark(#ffffff, #132532);
+  --review: #e07b00;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font: 15px/1.5 "Hanken Grotesk", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.band {
+  padding-block: 20px;
+  padding-inline: max(4vw, 16px);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+svg text {
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: 3px;
+  font-size: 12px;
+  fill: var(--ink);
+}
