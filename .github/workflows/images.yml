@@ -25,7 +25,8 @@ on:
 
 concurrency:
   group: images-${{ github.ref }}
-  cancel-in-progress: true
+  # On main every commit is published, so that every sha tag exists; elsewhere only the latest counts
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
