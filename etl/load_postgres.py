@@ -37,11 +37,15 @@ def main():
         sys.exit(f"{SQLITE_PATH.name} is missing. Run build_database.py first.")
     database_url = os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
     url_parts = urlsplit(database_url)
-    print(f"Target: {url_parts.hostname}:{url_parts.port or 5432}{url_parts.path} (all tables are emptied and refilled)")
-    if database_url != DEFAULT_DATABASE_URL and "--yes" not in sys.argv[1:]:
+    target = (url_parts.hostname, url_parts.port or 5432, url_parts.path)
+    print(f"Target: {target[0]}:{target[1]}{target[2]} (all tables are emptied and refilled)")
+    is_local_default = target[0] in ("localhost", "127.0.0.1", "::1") and target[1:] == (5432, "/resande_kungar")
+    if not is_local_default and "--yes" not in sys.argv[1:]:
         sys.exit("DATABASE_URL is not the local default database. Run again with --yes if you really want to empty it.")
 
     sqlite_connection = sqlite3.connect(SQLITE_PATH)
+    if not sqlite_connection.execute("SELECT count(*) FROM charter").fetchone()[0]:
+        sys.exit(f"{SQLITE_PATH.name} has no charters. Nothing was loaded and Postgres was not emptied.")
     with psycopg.connect(database_url) as postgres, postgres.cursor() as cursor:
         cursor.execute(sql.SQL("TRUNCATE {}").format(sql.SQL(", ").join(map(sql.Identifier, TABLES))))
         for table in TABLES:

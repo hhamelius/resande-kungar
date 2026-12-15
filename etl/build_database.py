@@ -9,7 +9,8 @@ time and the CSV files are never modified.
 The CSV files are hand-edited source data and keep their Swedish column names and
 values. This script translates them to the English codes used in the database.
 """
-import csv, re, sqlite3, sys
+import calendar, csv, re, sqlite3, sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -58,10 +59,21 @@ def parse_place_evidence(place_source_text):
     return "missing"
 
 
-def date_precision(date_from, date_to):
+def date_precision(date_from_text, date_to_text, context):
+    """Classifies a date range. 'month' and 'year' require the range to cover exactly that period."""
+    try:
+        date_from, date_to = date.fromisoformat(date_from_text), date.fromisoformat(date_to_text)
+    except ValueError:
+        sys.exit(f"{context}: invalid date range '{date_from_text}'–'{date_to_text}', expected YYYY-MM-DD")
+    if date_from > date_to:
+        sys.exit(f"{context}: date range ends before it starts ('{date_from_text}'–'{date_to_text}')")
     if date_from == date_to: return "day"
-    if date_from[:4] == date_to[:4] and date_from[5:] == "01-01" and date_to[5:] == "12-31": return "year"
-    if date_from[:7] == date_to[:7] and date_from[8:] == "01" and date_to[8:] >= "28": return "month"
+    if date_from.year == date_to.year and (date_from.month, date_from.day, date_to.month, date_to.day) == (1, 1, 12, 31):
+        return "year"
+    last_day_of_month = calendar.monthrange(date_from.year, date_from.month)[1]
+    if (date_from.year, date_from.month) == (date_to.year, date_to.month) and date_from.day == 1 \
+            and date_to.day == last_day_of_month:
+        return "month"
     return "range"
 
 
@@ -138,7 +150,7 @@ def main():
                     place_id, place_source_text, place_evidence, place_certainty, coordinate_certainty,
                     certainty_source_text, recipient_and_content, note)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""", (
-                    sdhk_id, row["datum_fran"], row["datum_till"], date_precision(row["datum_fran"], row["datum_till"]),
+                    sdhk_id, row["datum_fran"], row["datum_till"], date_precision(row["datum_fran"], row["datum_till"], f"{source_file.name}, SDHK {row['sdhk_id'] or '-'}"),
                     place_ids.get(place_name), row["ort_kalla"] or None, parse_place_evidence(row["ort_kalla"]),
                     place_certainty, coordinate_certainty, row["sakerhet"], row.get("mottagare_innehall") or None,
                     row["anmarkning"] or None))
