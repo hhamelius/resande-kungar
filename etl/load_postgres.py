@@ -17,6 +17,7 @@ required so that another database is not emptied by mistake.
 Requires psycopg (pip install -r requirements.txt).
 """
 import os, sqlite3, sys
+from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -43,7 +44,12 @@ def main():
     if not is_local_default and "--yes" not in sys.argv[1:]:
         sys.exit("DATABASE_URL is not the local default database. Run again with --yes if you really want to empty it.")
 
-    sqlite_connection = sqlite3.connect(SQLITE_PATH)
+    with closing(sqlite3.connect(SQLITE_PATH)) as sqlite_connection:
+        load(sqlite_connection, database_url)
+    print("Done.")
+
+
+def load(sqlite_connection, database_url):
     if not sqlite_connection.execute("SELECT count(*) FROM charter").fetchone()[0]:
         sys.exit(f"{SQLITE_PATH.name} has no charters. Nothing was loaded and Postgres was not emptied.")
     with psycopg.connect(database_url) as postgres, postgres.cursor() as cursor:
@@ -63,7 +69,6 @@ def main():
                     copy.write_row(row)
                     row_count += 1
             print(f"{table:15} {row_count}")
-    print("Done.")
 
 
 if __name__ == "__main__":

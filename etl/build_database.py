@@ -36,7 +36,7 @@ def translate(mapping, value, context):
         sys.exit(f"{context}: unknown value '{value}', expected one of {sorted(mapping)}")
 
 
-def parse_certainty(text, has_place, has_coordinates):
+def parse_certainty(text, has_place, has_coordinates, context):
     """'hög (ort) / medel (koordinat)' -> ('high', 'medium'). A single level applies to both."""
     normalised = (text or "").strip().lower()
     match = re.match(r"(hög|medel|låg) \(ort\) / (?:(hög|medel|låg) \(koordinat\)|koordinat saknas)", normalised)
@@ -45,6 +45,8 @@ def parse_certainty(text, has_place, has_coordinates):
         coordinates = CERTAINTY[match.group(2)] if match.group(2) else "missing"
     else:
         level = next((CERTAINTY[word] for word in CERTAINTY if normalised.startswith(word)), None)
+        if level is None:
+            sys.exit(f"{context}: unknown certainty '{text}', expected it to start with hög, medel or låg")
         place = coordinates = level
     if not has_place:
         place = "missing"
@@ -53,12 +55,16 @@ def parse_certainty(text, has_place, has_coordinates):
     return place, coordinates
 
 
-def parse_place_evidence(place_source_text):
-    text = (place_source_text or "").lower()
+def parse_place_evidence(place_source_text, context):
+    """Classifies the ort_kalla column by how it starts; unknown wordings stop the build."""
+    text = (place_source_text or "").strip().lower()
     if text.startswith("i brevet"): return "in_charter"
+    if text.startswith("sdhk"): return "sdhk_place_field"
     if text.startswith("härledd"): return "inferred"
-    if "strömberg" in text or "bok" in text: return "book_only"
-    return "missing"
+    if text.startswith("endast strömberg"): return "book_only"
+    if text in ("", "saknas"): return "missing"
+    sys.exit(f"{context}: unknown ort_kalla '{place_source_text}', expected it to start with "
+             "'i brevet', 'SDHK', 'härledd', 'endast Strömberg' or 'saknas'")
 
 
 def date_precision(date_from_text, date_to_text, context):
@@ -143,8 +149,10 @@ def main():
                         place_name, float(row["lat"]) if has_coordinates else None,
                         float(row["lon"]) if has_coordinates else None, int(has_coordinates)))
                 place_ids[place_name] = cursor.lastrowid
-            place_certainty, coordinate_certainty = parse_certainty(row["sakerhet"], bool(place_name), has_coordinates)
             sdhk_id = int(row["sdhk_id"]) if row["sdhk_id"] else None
+            row_context = f"{source_file.name}, SDHK {sdhk_id or '-'}"
+            place_certainty, coordinate_certainty = parse_certainty(
+                row["sakerhet"], bool(place_name), has_coordinates, row_context)
 
             if sdhk_id is not None and sdhk_id in charter_id_by_sdhk:   # joint charter listed in several files
                 charter_id = charter_id_by_sdhk[sdhk_id]
@@ -153,8 +161,8 @@ def main():
                     place_id, place_source_text, place_evidence, place_certainty, coordinate_certainty,
                     certainty_source_text, recipient_and_content, note)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""", (
-                    sdhk_id, row["datum_fran"], row["datum_till"], date_precision(row["datum_fran"], row["datum_till"], f"{source_file.name}, SDHK {row['sdhk_id'] or '-'}"),
-                    place_ids.get(place_name), row["ort_kalla"] or None, parse_place_evidence(row["ort_kalla"]),
+                    sdhk_id, row["datum_fran"], row["datum_till"], date_precision(row["datum_fran"], row["datum_till"], row_context),
+                    place_ids.get(place_name), row["ort_kalla"] or None, parse_place_evidence(row["ort_kalla"], row_context),
                     place_certainty, coordinate_certainty, row["sakerhet"], row.get("mottagare_innehall") or None,
                     row["anmarkning"] or None))
                 charter_id = cursor.lastrowid
