@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Ruler } from "../api/client";
-  import { displayMidpoint, timeToFractionalYear } from "../domain/dates";
+  import { dateToTime, DAYS, displayMidpoint, timeToFractionalYear } from "../domain/dates";
   import { formatPeriod, periodBetweenHandles, type YearPeriod } from "../domain/period";
   import type { PlacedCharter } from "../domain/selection";
   import type { Playback } from "./playback.svelte";
@@ -74,7 +74,11 @@
   // The two handles mark year boundaries: the start of the first year and the end of the last.
   let firstHandle = $state(0);
   let secondHandle = $state(0);
+  // Follow the period when it changes from outside (a ruler chosen, "Hela perioden"), but leave
+  // the handles alone while they already describe it, so that a dragged handle does not jump.
   $effect.pre(() => {
+    const shown = periodBetweenHandles(firstHandle, secondHandle, wholePeriod);
+    if (shown.fromYear === period.fromYear && shown.toYear === period.toYear) return;
     firstHandle = period.fromYear;
     secondHandle = period.toYear + 1;
   });
@@ -124,8 +128,9 @@
   />
 </div>
 
-<!-- One row per ruler: the reign as a pale bar and each charter as a tick at the midpoint of its
-     date range (bold when the place is on the map, faint when outside the selection). -->
+<!-- One row per ruler: the reign as a pale bar, each day-dated charter as a tick and each other
+     charter as a box over its whole date range (bold/filled when the place is on the map, faint
+     when outside the selection). -->
 <div class="strip" bind:clientWidth={width}>
   {#if width > 0}
     <svg {height} viewBox="0 0 {width} {height}" role="group" aria-label="Tidslinje per regent">
@@ -172,16 +177,35 @@
           {/if}
           <text x="0" y={y + 4} class="axis" font-weight={shownAlone(ruler.id) ? 700 : 400}>{ruler.name}</text>
           {#each chartersByRuler.get(ruler.id) ?? [] as item (item.charter.id)}
-            {@const tickX = x(timeToFractionalYear(displayMidpoint(item.charter.date)))}
-            <line
-              x1={tickX}
-              x2={tickX}
-              y1={y - 7}
-              y2={y + 7}
-              stroke={color}
-              stroke-width={item.place?.location ? 2.5 : 1}
-              opacity={selectedIds.has(item.charter.id) ? 1 : 0.25}
-            />
+            {@const date = item.charter.date}
+            {@const opacity = selectedIds.has(item.charter.id) ? 1 : 0.25}
+            {#if date.precision === "day"}
+              {@const tickX = x(timeToFractionalYear(displayMidpoint(date)))}
+              <line
+                x1={tickX}
+                x2={tickX}
+                y1={y - 7}
+                y2={y + 7}
+                stroke={color}
+                stroke-width={item.place?.location ? 2.5 : 1}
+                {opacity}
+              />
+            {:else}
+              <!-- Not dated to the day: the whole range is drawn, so that no exact day is implied. -->
+              {@const startX = x(timeToFractionalYear(dateToTime(date.from)))}
+              {@const endX = x(timeToFractionalYear(dateToTime(date.to) + DAYS(1)))}
+              <rect
+                x={startX}
+                y={y - 3}
+                width={Math.max(2, endX - startX)}
+                height="6"
+                fill={item.place?.location ? color : "none"}
+                stroke={color}
+                stroke-width="1"
+                fill-opacity="0.35"
+                {opacity}
+              />
+            {/if}
           {/each}
         </g>
       {/each}
