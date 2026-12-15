@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Generated from ../api/openapi.yaml by `npm run generate:api`
+src/lib/api/schema.d.ts

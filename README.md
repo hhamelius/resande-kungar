@@ -24,7 +24,7 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | `api/` | API-kontraktet (OpenAPI), gränsen mellan backend och frontend | Steg 4 |
 | `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend i Quarkus med läsande API enligt kontraktet | Fungerar, se `backend/README.md` |
-| `frontend/` | Svelte + TypeScript, portad karta | Steg 6 |
+| `frontend/` | Svelte + TypeScript, portad karta | Steg 6 pågår, se `frontend/README.md` |
 | `deploy/` | Docker Compose + Caddy för Hetzner-servern | Steg 8 |
 
 Kom igång med prototypen:
