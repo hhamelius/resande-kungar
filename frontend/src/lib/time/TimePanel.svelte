@@ -60,7 +60,11 @@
   const chartersByRuler = $derived.by(() => {
     const byRuler = new Map<string, PlacedCharter[]>();
     for (const item of allItems) {
-      for (const rulerId of item.charter.issuers) byRuler.set(rulerId, [...(byRuler.get(rulerId) ?? []), item]);
+      for (const rulerId of item.charter.issuers) {
+        const list = byRuler.get(rulerId);
+        if (list) list.push(item);
+        else byRuler.set(rulerId, [item]);
+      }
     }
     return byRuler;
   });
