@@ -12,7 +12,7 @@ Medeltidens kungar hade ingen fast huvudstad. De reste mellan kungsgårdar, stä
 
 ## Grundprincip: ingen påhittad precision
 
-Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med precision (ett brev daterat bara till 1264 är 1264-01-01–1264-12-31, precision `ar`). Platser har nivå (plats, socken, härad, landskap, oidentifierad), identifieringsgrad och osäkerhetsradie. Mittpunkter och visningskoordinater räknas fram bara för att rita kartan.
+Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med precision (ett brev daterat bara till 1264 är 1264-01-01–1264-12-31, precision `year`). Platser har nivå (plats, socken, härad, landskap, oidentifierad), identifieringsgrad och osäkerhetsradie. Mittpunkter och visningskoordinater räknas fram bara för att rita kartan.
 
 ## Struktur
 
@@ -21,6 +21,7 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | `etl/` | Python-skript som bygger databasen från de kurerade CSV-filerna, plus datamodellen | Fungerar (SQLite) |
 | `etl/data/` | Kurerade brevlistor per regent (`*_charters.csv`) | Fungerar |
 | `prototype/` | Den första kartan (d3), referens för frontenden | Fungerar |
+| `api/` | API-kontraktet (OpenAPI), gränsen mellan backend och frontend | Steg 4 |
 | `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend (Quarkus föreslaget) med läsande API | Steg 5 |
 | `frontend/` | Svelte + TypeScript, portad karta | Steg 6 |
@@ -39,7 +40,7 @@ Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbe
 1. **GitHub-repo.** Nuvarande filer, README, CLAUDE.md, rådata som release. *(klart)*
 2. **AI-granskning av PR:er** med Claude Code GitHub Action (`.github/workflows/claude-granskning.yml`). Därefter går alla ändringar via granskade PR:er. *(klart)*
 3. **Databas: SQLite till Postgres.** Migreringar (Flyway), Postgres lokalt i Docker Compose, ETL laddar in data. *(klart, se `db/README.md`)* PostGIS väntar till en senare iteration.
-4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend.
+4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend. *(se `api/README.md`)*
 5. **Backend i Java** som implementerar kontraktet, med tester.
 6. **Frontend** i Svelte + TypeScript; d3-kartan portas.
 7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR.

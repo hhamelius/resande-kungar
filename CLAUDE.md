@@ -41,5 +41,5 @@ Detta är projektets viktigaste regel och gäller alla lager (CSV, databas, API,
 
 - **Backend och databas:** `db/`, `backend/`, `etl/`.
 - **Frontend:** `frontend/`.
-- API-kontraktet (OpenAPI, steg 4) är gränsen mellan dem. Ändringar i kontraktet görs i en egen PR som båda sidor anpassar sig till.
+- API-kontraktet (`api/openapi.yaml`) är gränsen mellan dem. Backenden implementerar det och frontenden genererar sina typer från det. Ändringar i kontraktet görs i en egen PR som båda sidor anpassar sig till.
 - `prototype/` är referens och ska inte vidareutvecklas.
