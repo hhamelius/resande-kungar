@@ -57,7 +57,21 @@ Vanliga kommandon:
 
 `etl` körs vid varje `up` och tömmer och fyller alla tabeller, så databasen följer alltid CSV-filerna. Lösenorden i filen gäller bara lokalt. Servern (steg 8) återanvänder images och tjänster men får egna hemligheter och Caddy framför frontenden.
 
-För utveckling med omladdning körs backenden och frontenden i stället direkt på datorn, se `backend/README.md` och `frontend/README.md`. Bara databasen startas då med `docker compose -f db/compose.yaml up -d`.
+Vid allra första starten är kartan tom några sekunder, tills `etl` har laddat data. Därefter byts data i en enda transaktion, så API:t ser antingen de gamla eller de nya data.
+
+Bygget bygger inte om allt vid varje ändring. Docker sparar varje steg, så efter en ändring i frontendens kod görs bara `npm run build` om, och beroendena (`npm ci`, Maven) hämtas bara om när `package-lock.json` eller `pom.xml` ändras.
+
+### Utveckla med omladdning
+
+För att prova ändringar i koden snabbt körs bara databasen i Docker, och backenden och frontenden direkt på datorn. Då syns en ändring direkt utan att någon image byggs. Kräver Java 21 (t.ex. `brew install --cask temurin@21`) och Node 22.12 eller senare (t.ex. `brew install node`).
+
+    docker compose stop backend frontend      # om hela stacken körs
+    docker compose up -d postgres flyway etl  # databasen med data
+
+    cd backend && ./mvnw quarkus:dev          # terminal 1: API:t på http://localhost:8080
+    cd frontend && npm install && npm run dev # terminal 2: sidan på http://localhost:5173
+
+Backenden laddar om ändrad Java-kod vid nästa anrop, och frontenden uppdaterar sidan i webbläsaren direkt när en fil sparas. Se `backend/README.md` och `frontend/README.md`. Vill man tillbaka till hela stacken i Docker: avsluta de två processerna och kör `docker compose up --build -d`.
 
 Kom igång med prototypen:
 
