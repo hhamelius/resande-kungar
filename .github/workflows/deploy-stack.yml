@@ -46,7 +46,8 @@ jobs:
         run: docker compose up -d
 
       - name: Wait for the data loading
-        run: test "$(docker compose wait etl)" = "0"
+        # Exits with the exit code of the etl container
+        run: docker compose wait etl
 
       - name: The API answers through Caddy over HTTPS
         run: |
