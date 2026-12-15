@@ -48,6 +48,8 @@ jobs:
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
@@ -56,8 +58,8 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           {
             echo "Host server"
-            echo "  HostName ${{ secrets.DEPLOY_HOST }}"
-            echo "  User ${{ secrets.DEPLOY_USER }}"
+            echo "  HostName $DEPLOY_HOST"
+            echo "  User $DEPLOY_USER"
             echo "  IdentityFile ~/.ssh/deploy_key"
             echo "  StrictHostKeyChecking yes"
           } > ~/.ssh/config
