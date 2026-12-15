@@ -46,7 +46,6 @@
   const labelWidth = $derived(Math.min(150, width * 0.3));
   const height = $derived(rulers.length * ROW_HEIGHT + AXIS_HEIGHT + 6);
 
-  // The axis runs from the start of the first year to the end of the last.
   /** The part of a known reign that lies on the axis, so the bar does not cover the names; null if none. */
   function reignWithinAxis(ruler: Ruler): { from: number; to: number } | null {
     if (ruler.reignStart == null || ruler.reignEnd == null) return null;
@@ -55,6 +54,7 @@
     return from < to ? { from, to } : null;
   }
 
+  // The axis runs from the start of the first year to the end of the last.
   function x(fractionalYear: number): number {
     const span = wholePeriod.toYear + 1 - wholePeriod.fromYear;
     return labelWidth + ((fractionalYear - wholePeriod.fromYear) / span) * (width - RIGHT_MARGIN - labelWidth);

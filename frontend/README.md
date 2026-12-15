@@ -58,6 +58,9 @@ Reglerna finns i `src/lib/domain/` och är desamma som i prototypen, uttryckta i
 - **Ungefärlig ort** (ofylld ring): socken, härad, trolig identifiering, radie över 2 km eller saknad radie, eller `coordinateCertainty` under `high`.
 - **Säker ort** (fylld punkt): resten.
 - **Resvägens sträcka** är streckad när något av breven inte är dagdaterat eller orten inte är säker (alltså även socken, härad och radie över 2 km). Henrik 2026-12-15; prototypen streckade bara osäkra orter och härad.
-- **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera brevet på tidsaxeln. Den sparas och visas aldrig som datum.
+- **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera spelhuvudet. Den sparas och visas aldrig som datum.
+- **Tidsremsan** ritar ett dagdaterat brev som ett streck och andra brev som en ruta över hela intervallet (prototypen ritade alla vid mittpunkten).
+- **Uppspelningen** visar varje besök en stund som växer med vistelsens längd (`visitDurationMs` i `journey.ts`), och spelhuvudet glider mellan besökets första och sista mittpunkt. Båda är bara visning.
+- **Perioden** gäller hela perioden om de valda regenternas regeringstid ligger helt utanför datats år.
 - **Perioden** när regenter väljs är deras regeringstid med ett års marginal åt båda hållen (som i prototypen). Är början eller slutet okänt för någon vald regent lämnas perioden öppen åt det hållet.
 - **Besök** i uppspelningen: dagdaterade brev från samma ort i följd, högst 14 dagar isär, slås ihop (prototypen hade 60 dagar; Henrik: brev 50 dagar isär är olika tillfällen). Brev daterade till månad, år eller intervall blir alltid egna besök, så att en vistelse aldrig ser längre eller mer exakt ut än källorna.
