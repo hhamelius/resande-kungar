@@ -1,77 +1,84 @@
--- Resande kungar: datamodell (SQLite)
-CREATE TABLE att (
-  att_id   INTEGER PRIMARY KEY,
-  namn     TEXT UNIQUE NOT NULL
+-- Travelling kings: data model (SQLite), built by build_database.py.
+-- Constraints (CHECK/NOT NULL) mirror db/migrations/ so that errors in the CSV files are
+-- caught already when building. Exception: place.level and place.identification are set in
+-- a second pass in the build script and therefore cannot be NOT NULL here; Postgres requires them.
+CREATE TABLE dynasty (
+  dynasty_id INTEGER PRIMARY KEY,
+  name       TEXT UNIQUE NOT NULL
 );
-CREATE TABLE regent (
-  regent_id       TEXT PRIMARY KEY,
-  namn            TEXT NOT NULL,
-  roll            TEXT,            -- kung, drottning, jarl
-  formellt_regent INTEGER,         -- 1/0
-  att_id          INTEGER REFERENCES att,
-  regering_fran   INTEGER,
-  regering_till   INTEGER,
-  anmarkning      TEXT
+CREATE TABLE ruler (
+  ruler_id        TEXT PRIMARY KEY,
+  name            TEXT NOT NULL,
+  role            TEXT,
+  is_formal_ruler INTEGER NOT NULL CHECK (is_formal_ruler IN (0, 1)),
+  dynasty_id      INTEGER REFERENCES dynasty,
+  reign_start     INTEGER,
+  reign_end       INTEGER,
+  note            TEXT
 );
-CREATE TABLE ort (
-  ort_id          INTEGER PRIMARY KEY,
-  namn            TEXT UNIQUE NOT NULL,  -- normaliserat namn som i CSV
-  lat REAL, lon REAL,                    -- visningspunkt (NULL = ej identifierad). Inte en exakt plats om niva > plats
-  identifierad    INTEGER,               -- 1 om koordinat finns
-  niva            TEXT,                  -- plats, socken, harad, landskap, oidentifierad
-  identifiering   TEXT,                  -- säker, trolig, gissning, ej identifierad
-  radie_km        REAL,                  -- ungefärlig osäkerhetsradie runt punkten
-  kommentar       TEXT,
-  granska         TEXT                   -- varför orten behöver ses över (tom = ok)
+CREATE TABLE place (
+  place_id              INTEGER PRIMARY KEY,
+  name                  TEXT UNIQUE NOT NULL,
+  latitude              REAL,              -- display point, not an exact location
+  longitude             REAL,
+  is_identified         INTEGER NOT NULL CHECK (is_identified IN (0, 1)),
+  level                 TEXT CHECK (level IN ('place','parish','hundred','province','unidentified')),
+  identification        TEXT CHECK (identification IN ('certain','probable','guess','unidentified')),
+  uncertainty_radius_km REAL,
+  comment               TEXT,
+  review_reason         TEXT
 );
-CREATE TABLE brev (
-  brev_id         INTEGER PRIMARY KEY,
-  sdhk_id         INTEGER UNIQUE,        -- NULL för brev som bara finns i boken
-  datum_fran      TEXT NOT NULL,         -- ISO-datum, tidigaste möjliga
-  datum_till      TEXT NOT NULL,         -- ISO-datum, senaste möjliga
-  datum_precision TEXT,                  -- dag, manad, ar, intervall
-  ort_id          INTEGER REFERENCES ort,
-  ort_kalla       TEXT,                  -- hur orten är belagd
-  ort_belagg      TEXT,                  -- i_brevet, harledd, endast_bok, saknas
-  sakerhet_ort    TEXT,                  -- hög/medel/låg
-  sakerhet_koord  TEXT,                  -- hög/medel/låg/saknas
-  sakerhet_text   TEXT,                  -- originaltexten från CSV
-  mottagare_innehall TEXT,
-  anmarkning      TEXT
+CREATE TABLE charter (
+  charter_id            INTEGER PRIMARY KEY,
+  sdhk_id               INTEGER UNIQUE,
+  date_from             TEXT NOT NULL,     -- ISO date, earliest possible
+  date_to               TEXT NOT NULL,     -- ISO date, latest possible
+  date_precision        TEXT NOT NULL CHECK (date_precision IN ('day','month','year','range')),
+  place_id              INTEGER REFERENCES place,
+  place_source_text     TEXT,
+  place_evidence        TEXT NOT NULL CHECK (place_evidence IN ('in_charter','inferred','book_only','missing')),
+  place_certainty       TEXT NOT NULL CHECK (place_certainty IN ('high','medium','low','missing')),
+  coordinate_certainty  TEXT NOT NULL CHECK (coordinate_certainty IN ('high','medium','low','missing')),
+  certainty_source_text TEXT,
+  recipient_and_content TEXT,
+  note                  TEXT,
+  CHECK (date_from <= date_to),
+  CHECK (date_precision <> 'day' OR date_from = date_to)
 );
--- Ett brev kan ha flera utfärdare (t.ex. Valdemar och Birger jarl)
-CREATE TABLE brev_utfardare (
-  brev_id   INTEGER REFERENCES brev,
-  regent_id TEXT REFERENCES regent,
-  PRIMARY KEY (brev_id, regent_id)
+CREATE TABLE charter_issuer (
+  charter_id INTEGER REFERENCES charter,
+  ruler_id   TEXT REFERENCES ruler,
+  PRIMARY KEY (charter_id, ruler_id)
 );
--- Källor/belägg per brev: SDHK, Strömbergs bok, ev. fler senare
-CREATE TABLE belagg (
-  brev_id   INTEGER REFERENCES brev,
-  kalla     TEXT,      -- 'SDHK', 'Strömberg'
-  status    TEXT,      -- ja / nej / okänt
-  detalj    TEXT,
-  kallfil   TEXT,      -- vilken CSV raden kom från
-  PRIMARY KEY (brev_id, kalla, kallfil)
+CREATE TABLE charter_source (
+  charter_id  INTEGER REFERENCES charter,
+  source      TEXT NOT NULL,
+  status      TEXT NOT NULL CHECK (status IN ('yes','no','unknown')),
+  detail      TEXT,
+  source_file TEXT NOT NULL,
+  PRIMARY KEY (charter_id, source, source_file)
 );
--- SDHK-metadata (hela korpusen, utan brevtext) för framtida koppling
-CREATE TABLE sdhk (
-  sdhk_id INTEGER PRIMARY KEY, sprak TEXT, datum TEXT,
-  datum_fran TEXT, datum_till TEXT, ort TEXT
+CREATE TABLE sdhk_record (
+  sdhk_id INTEGER PRIMARY KEY, language TEXT, date_text TEXT,
+  date_from_text TEXT, date_to_text TEXT, place_name TEXT
 );
-CREATE INDEX brev_datum ON brev(datum_fran, datum_till);
-CREATE INDEX brev_ort ON brev(ort_id);
+CREATE INDEX charter_dates ON charter(date_from, date_to);
+CREATE INDEX charter_place ON charter(place_id);
 
--- Bekväm vy: en rad per brev och utfärdare
-CREATE VIEW v_resa AS
-SELECT b.brev_id, b.sdhk_id, b.datum_fran, b.datum_till, b.datum_precision,
-       r.regent_id, r.namn AS regent, r.roll, a.namn AS att,
-       o.namn AS ort, o.lat, o.lon, o.niva AS ort_niva, o.identifiering AS ort_identifiering, o.radie_km, o.granska AS ort_granska, b.ort_belagg, b.sakerhet_ort, b.sakerhet_koord,
-       (SELECT status FROM belagg WHERE brev_id=b.brev_id AND kalla='Strömberg'
-          ORDER BY CASE status WHEN 'ja' THEN 0 WHEN 'nej' THEN 1 ELSE 2 END LIMIT 1) AS stromberg,
-       b.mottagare_innehall, b.anmarkning
-FROM brev b
-JOIN brev_utfardare bu USING (brev_id)
-JOIN regent r USING (regent_id)
-LEFT JOIN att a USING (att_id)
-LEFT JOIN ort o USING (ort_id);
+CREATE VIEW itinerary AS
+SELECT c.charter_id, c.sdhk_id, c.date_from, c.date_to, c.date_precision,
+       r.ruler_id, r.name AS ruler_name, r.role, d.name AS dynasty_name,
+       p.name AS place_name, p.latitude, p.longitude, p.level AS place_level,
+       p.identification AS place_identification, p.uncertainty_radius_km,
+       p.review_reason AS place_review_reason, c.place_evidence, c.place_certainty,
+       c.coordinate_certainty,
+       (SELECT s.status FROM charter_source s
+         WHERE s.charter_id = c.charter_id AND s.source = 'Strömberg'
+         ORDER BY CASE s.status WHEN 'yes' THEN 0 WHEN 'no' THEN 1 ELSE 2 END
+         LIMIT 1) AS in_stromberg,
+       c.recipient_and_content, c.note
+FROM charter c
+JOIN charter_issuer ci USING (charter_id)
+JOIN ruler r USING (ruler_id)
+LEFT JOIN dynasty d USING (dynasty_id)
+LEFT JOIN place p USING (place_id);

@@ -19,18 +19,18 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | Mapp | Innehåll | Status |
 |---|---|---|
 | `etl/` | Python-skript som bygger databasen från de kurerade CSV-filerna, plus datamodellen | Fungerar (SQLite) |
-| `etl/data/` | Kurerade brevlistor per regent (`*_brev.csv`) | Fungerar |
+| `etl/data/` | Kurerade brevlistor per regent (`*_charters.csv`) | Fungerar |
 | `prototype/` | Den första kartan (d3), referens för frontenden | Fungerar |
-| `db/` | Postgres-schema som migreringar | Steg 3 |
+| `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend (Quarkus föreslaget) med läsande API | Steg 5 |
 | `frontend/` | Svelte + TypeScript, portad karta | Steg 6 |
 | `deploy/` | Docker Compose + Caddy för Hetzner-servern | Steg 8 |
 
 Kom igång med prototypen:
 
-    cd etl && ./hamta_sdhk.sh          # valfritt: hela SDHK till tabellen sdhk
-    python3 bygg_databas.py && cp karta_data.json ../prototype/karta/
-    cd ../prototype/karta && python3 -m http.server 8000
+    cd etl && ./fetch_sdhk.sh          # valfritt: hela SDHK till tabellen sdhk_record
+    python3 build_database.py
+    cd ../prototype/map && python3 export_map_data.py && python3 -m http.server 8000
 
 ## Plan
 
@@ -38,7 +38,7 @@ Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbe
 
 1. **GitHub-repo.** Nuvarande filer, README, CLAUDE.md, rådata som release. *(klart)*
 2. **AI-granskning av PR:er** med Claude Code GitHub Action (`.github/workflows/claude-granskning.yml`). Därefter går alla ändringar via granskade PR:er. *(klart)*
-3. **Databas: SQLite till Postgres.** Migreringar (Flyway), Postgres lokalt i Docker Compose, ETL laddar in data. Eventuellt PostGIS.
+3. **Databas: SQLite till Postgres.** Migreringar (Flyway), Postgres lokalt i Docker Compose, ETL laddar in data. *(klart, se `db/README.md`)* PostGIS väntar till en senare iteration.
 4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend.
 5. **Backend i Java** som implementerar kontraktet, med tester.
 6. **Frontend** i Svelte + TypeScript; d3-kartan portas.
