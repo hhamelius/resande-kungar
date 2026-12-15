@@ -4,7 +4,8 @@
   import { rulerColors } from "./lib/domain/colors";
   import { yearRange } from "./lib/domain/dates";
   import { hasLocation, selectCharters, withPlaces, type Selection } from "./lib/domain/selection";
-  import AtlasMap, { type Coastline } from "./lib/map/AtlasMap.svelte";
+  import AtlasMap from "./lib/map/AtlasMap.svelte";
+  import { loadCoastline, type Coastline } from "./lib/map/coastline";
 
   let data = $state<AtlasData | null>(null);
   let coastline = $state<Coastline | null>(null);
@@ -12,9 +13,8 @@
 
   onMount(async () => {
     try {
-      const [atlasData, coastlineResponse] = await Promise.all([loadAtlasData(), fetch(import.meta.env.BASE_URL + "coastline.json")]);
-      if (!coastlineResponse.ok) throw new Error("Kunde inte läsa kustlinjen.");
-      coastline = await coastlineResponse.json();
+      const [atlasData, loadedCoastline] = await Promise.all([loadAtlasData(), loadCoastline()]);
+      coastline = loadedCoastline;
       data = atlasData;
     } catch (error) {
       loadError = error instanceof Error ? error.message : String(error);
