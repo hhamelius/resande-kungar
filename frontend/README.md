@@ -4,7 +4,7 @@ Webbfrontend (steg 6) i [Svelte 5](https://svelte.dev) och TypeScript, byggd med
 
 ## Kom igång
 
-Kräver Node 22 eller senare. Starta databasen och backenden först (se `../db/README.md` och `../backend/README.md`), sedan:
+Kräver Node 22.12 eller senare. Starta databasen och backenden först (se `../db/README.md` och `../backend/README.md`), sedan:
 
     cd frontend
     npm install
