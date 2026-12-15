@@ -47,11 +47,8 @@ jobs:
       - name: Type check
         run: npm run check
 
-      # The browser tests are skipped until frontend/playwright.config.ts exists.
       - name: Install Chromium for Playwright
-        if: hashFiles('frontend/playwright.config.ts') != ''
         run: npx playwright install --with-deps chromium
 
       - name: Browser tests
-        if: hashFiles('frontend/playwright.config.ts') != ''
         run: npm run test:e2e
