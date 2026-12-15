@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateToTime, displayMidpoint, formatDateRange } from "./dates";
+import { dateToTime, displayMidpoint, formatDateRange, yearRange } from "./dates";
 
 describe("formatDateRange", () => {
   it("never shows more precision than the source gives", () => {
@@ -18,5 +18,20 @@ describe("displayMidpoint", () => {
 
   it("handles medieval years as UTC dates", () => {
     expect(new Date(dateToTime("1219-03-04")).toISOString()).toBe("1219-03-04T00:00:00.000Z");
+  });
+});
+
+describe("yearRange", () => {
+  it("spans from the first possible year to the last", () => {
+    expect(
+      yearRange([
+        { from: "1280-05-01", to: "1280-05-01", precision: "day" },
+        { from: "1275-01-01", to: "1276-06-30", precision: "range" },
+      ]),
+    ).toEqual({ fromYear: 1275, toYear: 1280 });
+  });
+
+  it("is null without dates", () => {
+    expect(yearRange([])).toBeNull();
   });
 });

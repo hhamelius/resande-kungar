@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { loadAtlasData, type AtlasData } from "./lib/data/loadAtlasData";
   import { rulerColors } from "./lib/domain/colors";
-  import { yearOf } from "./lib/domain/dates";
+  import { yearRange } from "./lib/domain/dates";
   import { hasLocation, selectCharters, withPlaces, type Selection } from "./lib/domain/selection";
   import AtlasMap, { type Coastline } from "./lib/map/AtlasMap.svelte";
 
@@ -25,12 +25,12 @@
   const colors = $derived(rulerColors(data?.rulers ?? []));
 
   // Until the side panel and time strip exist (#40, #41): everything is selected.
+  const years = $derived(yearRange(data?.charters.map((charter) => charter.date) ?? []));
   const selection: Selection | null = $derived(
-    data && allItems.length > 0
+    data && years
       ? {
           rulerIds: new Set(data.rulers.map((ruler) => ruler.id)),
-          fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
-          toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
+          ...years,
           onlyInStromberg: false,
           onlyDayPrecision: false,
           showUncertainPlaces: true,

@@ -20,6 +20,20 @@ export function yearOf(isoDate: string): number {
   return Number(isoDate.slice(0, 4));
 }
 
+/**
+ * The first and last year that the dates touch, or null for no dates. A loop rather than
+ * Math.min(...dates), which fails for very long lists.
+ */
+export function yearRange(dates: Iterable<DateRange>): { fromYear: number; toYear: number } | null {
+  let fromYear = Infinity;
+  let toYear = -Infinity;
+  for (const date of dates) {
+    fromYear = Math.min(fromYear, yearOf(date.from));
+    toYear = Math.max(toYear, yearOf(date.to));
+  }
+  return Number.isFinite(fromYear) ? { fromYear, toYear } : null;
+}
+
 /** A time as a fractional year, for linear time axes. */
 export function timeToFractionalYear(time: number): number {
   return 1970 + time / AVERAGE_YEAR_MS;
