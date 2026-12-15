@@ -40,6 +40,7 @@ describe("placeMarkers", () => {
     expect(stockholmMagnus!.certainty).toBe("approximate");
     expect(stockholmBirger!.certainty).toBe("firm");
     expect(tiohärad!.certainty).toBe("approximate");
+    expect(stockholmBirger!.certaintyAtPlace).toBe("approximate");
   });
 
   it("leaves out rulers that are not selected", () => {

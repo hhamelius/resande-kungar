@@ -131,7 +131,7 @@
           <path
             d={areaPath(marker)}
             fill={color}
-            fill-opacity={marker.certainty === "uncertain" ? 0.07 : 0.14}
+            fill-opacity={marker.certaintyAtPlace === "uncertain" ? 0.07 : 0.14}
             stroke={color}
             stroke-opacity="0.6"
             stroke-dasharray="3 3"
