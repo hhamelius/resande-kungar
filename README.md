@@ -25,7 +25,39 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend i Quarkus med läsande API enligt kontraktet | Fungerar, se `backend/README.md` |
 | `frontend/` | Svelte + TypeScript, kartan portad från prototypen | Fungerar, se `frontend/README.md` |
+| `compose.yaml` | Hela stacken lokalt i Docker, se nedan | Fungerar |
 | `deploy/` | Docker Compose + Caddy för Hetzner-servern | Steg 8 |
+
+## Kör hela stacken lokalt
+
+Kräver Docker (på Mac: Docker Desktop, fungerar på både Apple Silicon och Intel). Från repots rot:
+
+    docker compose up --build -d
+
+Kartan finns sedan på <http://localhost:8000>. Första gången tar bygget några minuter, sedan går det fort.
+
+`compose.yaml` startar fem tjänster:
+
+| Tjänst | Gör |
+|---|---|
+| `postgres` | Postgres 17, lyssnar bara på `127.0.0.1:5432` (från `db/compose.yaml`) |
+| `flyway` | Kör migreringarna i `db/migrations/` och avslutar |
+| `etl` | Hämtar SDHK från releasen, bygger databasen från CSV-filerna och laddar Postgres, sedan avslutar den |
+| `backend` | Quarkus-API:t, nås bara via frontenden |
+| `frontend` | Den byggda Svelte-sidan i nginx, som skickar `/api` vidare till backenden |
+
+Vanliga kommandon:
+
+    docker compose ps -a                      # status; flyway och etl ska ha "Exited (0)"
+    docker compose logs -f etl backend        # loggar
+    docker compose up --build -d etl          # ladda om data efter ändrade CSV-filer
+    docker compose up --build -d              # bygg om efter ändrad kod
+    docker compose down                       # stoppa (databasen sparas)
+    docker compose down -v                    # stoppa och töm databasen
+
+`etl` körs vid varje `up` och tömmer och fyller alla tabeller, så databasen följer alltid CSV-filerna. Lösenorden i filen gäller bara lokalt. Servern (steg 8) återanvänder images och tjänster men får egna hemligheter och Caddy framför frontenden.
+
+För utveckling med omladdning körs backenden och frontenden i stället direkt på datorn, se `backend/README.md` och `frontend/README.md`. Bara databasen startas då med `docker compose -f db/compose.yaml up -d`.
 
 Kom igång med prototypen:
 
