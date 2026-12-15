@@ -8,17 +8,21 @@ export interface YearPeriod {
 
 /**
  * The period to show when some rulers are chosen: their reigns with a year's margin on each
- * side, within the years the data covers. All rulers, or rulers without known reigns, give the
- * whole period.
+ * side, within the years the data covers. All rulers give the whole period, and an unknown
+ * start or end of any chosen reign leaves that side open.
  */
 export function periodForRulers(rulers: Ruler[], rulerIds: ReadonlySet<string>, whole: YearPeriod): YearPeriod {
   const chosen = rulers.filter((ruler) => rulerIds.has(ruler.id));
   if (chosen.length === 0 || chosen.length === rulers.length) return whole;
-  const starts = chosen.flatMap((ruler) => (ruler.reignStart != null ? [ruler.reignStart] : []));
-  const ends = chosen.flatMap((ruler) => (ruler.reignEnd != null ? [ruler.reignEnd] : []));
+  // A ruler whose reign start (or end) is unknown could have charters anywhere on that side,
+  // so the period is then open to the start (or end) of the data rather than guessed.
+  const starts = chosen.map((ruler) => ruler.reignStart);
+  const ends = chosen.map((ruler) => ruler.reignEnd);
+  const knownStarts = starts.filter((year): year is number => year != null);
+  const knownEnds = ends.filter((year): year is number => year != null);
   return {
-    fromYear: starts.length > 0 ? Math.max(whole.fromYear, Math.min(...starts) - 1) : whole.fromYear,
-    toYear: ends.length > 0 ? Math.min(whole.toYear, Math.max(...ends) + 1) : whole.toYear,
+    fromYear: knownStarts.length === starts.length ? Math.max(whole.fromYear, Math.min(...knownStarts) - 1) : whole.fromYear,
+    toYear: knownEnds.length === ends.length ? Math.min(whole.toYear, Math.max(...knownEnds) + 1) : whole.toYear,
   };
 }
 

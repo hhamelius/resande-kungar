@@ -19,6 +19,10 @@ describe("periodForRulers", () => {
     expect(periodForRulers(rulers, new Set(["johan_sverkersson", "birger_magnusson"]), whole)).toEqual(whole);
   });
 
+  it("leaves a side open when one chosen reign is unknown there", () => {
+    expect(periodForRulers(rulers, new Set(["magnus_ladulas", "unknown_reign"]), whole)).toEqual(whole);
+  });
+
   it("gives the whole period for everyone, nobody or unknown reigns", () => {
     expect(periodForRulers(rulers, new Set(rulers.map((r) => r.id)), whole)).toEqual(whole);
     expect(periodForRulers(rulers, new Set(), whole)).toEqual(whole);
