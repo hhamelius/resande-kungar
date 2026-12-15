@@ -57,6 +57,7 @@ Kolumnen `granska` i `places.csv` (i databasen `place.review_reason`) markerar o
 
 - Ätter: Knut Långe räknas till Erikska ätten (omdiskuterat). Katarina Sunesdotter räknas till Erikska ätten genom gifte med Erik Eriksson.
 - Regeringsår i `rulers.csv` är standarduppgifter; Erik Erikssons avbrott 1229–1234 är inte modellerat.
+- Henrik 2026-12-15: när ett brevs koordinat kommer från `places.csv` (brevraden saknar koordinat) följer koordinatsäkerheten ortens identifiering: säker → high, trolig → medium, gissning → low. Hur osäkerheten visas avgörs senare i gränssnittet.
 - Säkerhet tolkas ur fritextkolumnen: "hög (ort) / medel (koordinat)" → ort=hög, koordinat=medel. En enkel nivå gäller båda.
 - Brev 870 (Öninge) har låg säkerhet och visas streckat. Resvägar ritas streckade när något av breven inte är dagdaterat eller har osäker ort.
 - Resvägen dras mellan brev i tidsordning efter intervallets mittpunkt; årsdaterade brev får därför en gissad plats i ordningen.

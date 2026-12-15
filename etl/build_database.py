@@ -22,6 +22,8 @@ csv.field_size_limit(10**9)
 CERTAINTY = {"hög": "high", "medel": "medium", "låg": "low"}
 LEVEL = {"plats": "place", "socken": "parish", "harad": "hundred", "landskap": "province",
          "oidentifierad": "unidentified"}
+# Coordinate certainty for charters whose coordinate comes from places.csv
+COORDINATE_CERTAINTY_BY_IDENTIFICATION = {"certain": "high", "probable": "medium", "guess": "low", "unidentified": "low"}
 IDENTIFICATION = {"säker": "certain", "trolig": "probable", "gissning": "guess",
                   "ej identifierad": "unidentified"}
 
@@ -203,12 +205,12 @@ def main():
         connection.execute("UPDATE place SET review_reason=? WHERE place_id=?",
                            (curated.get("granska") or None, place_id))
         # Coordinates in places.csv replace or complete those in the per-ruler CSV (which is never changed).
-        # Charters that had no coordinate get a coordinate certainty derived from the place's identification
-        # (rule kept from the prototype: certain -> high, otherwise medium; open question for the owner).
+        # Charters that had no coordinate get a coordinate certainty that follows the place's identification
+        # (decided by the owner 2026-12-15, see README "Antaganden").
         if curated.get("lat") and curated.get("lon"):
             connection.execute("UPDATE place SET latitude=?, longitude=?, is_identified=1 WHERE place_id=?",
                                (float(curated["lat"]), float(curated["lon"]), place_id))
-            certainty = "high" if values[1] == "certain" else "medium"
+            certainty = COORDINATE_CERTAINTY_BY_IDENTIFICATION[values[1]]
             connection.execute(
                 "UPDATE charter SET coordinate_certainty=? WHERE place_id=? AND coordinate_certainty='missing'",
                 (certainty, place_id))
