@@ -17,6 +17,8 @@
     onPeriodChange: (period: YearPeriod) => void;
     /** Click on a ruler's row: show only that ruler, or everyone if already alone. */
     onRulerRowClick: (rulerId: string) => void;
+    /** false when the selection has no charters with a place, so there is nothing to play. */
+    canPlay: boolean;
     onPlay: () => void;
   }
 
@@ -31,6 +33,7 @@
     playback,
     onPeriodChange,
     onRulerRowClick,
+    canPlay,
     onPlay,
   }: Props = $props();
 
@@ -97,7 +100,9 @@
       ? "Pausa"
       : playback.status === "paused"
         ? "Fortsätt"
-        : selectedRulerIds.size === 1
+        : !canPlay
+          ? "Inget att spela upp"
+          : selectedRulerIds.size === 1
           ? "Spela resan"
           : "Spela resorna",
   );
@@ -107,7 +112,7 @@
   <span class="buttons">
     <button
       class="play"
-      disabled={!playback.isActive && selectedRulerIds.size === 0}
+      disabled={!playback.isActive && !canPlay}
       onclick={() => (playback.isActive ? playback.togglePause() : onPlay())}>{playLabel}</button
     >
     <button class="link" onclick={() => onPeriodChange(wholePeriod)}>Hela perioden</button>

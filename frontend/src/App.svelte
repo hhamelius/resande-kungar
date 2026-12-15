@@ -31,8 +31,6 @@
   let data = $state<AtlasData | null>(null);
   let coastline = $state<Coastline | null>(null);
   let loadError = $state<string | null>(null);
-  /** Why a journey could not be played, shown next to the selection summary. */
-  let playbackMessage = $state<string | null>(null);
 
   onMount(async () => {
     try {
@@ -82,12 +80,10 @@
       : null,
   );
 
-  // The details panel shows charters from the selection it was opened in, so it is closed when the selection
-  // changes. A message about an earlier playback no longer applies either.
+  // The details panel shows charters from the selection it was opened in, so it is closed when the selection changes.
   $effect.pre(() => {
     void selection;
     details = null;
-    playbackMessage = null;
   });
   const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
@@ -96,32 +92,28 @@
   /** Choosing rulers stops a journey being played and shows their reigns, as in the prototype. */
   function chooseRulers(rulerIds: Set<string>) {
     playback.stop();
-    playbackMessage = null;
     selectedRulerIds = rulerIds;
     if (data && wholePeriod) period = periodForRulers(data.rulers, rulerIds, wholePeriod);
   }
 
-  /** Plays the selected rulers' journeys. The source filters apply, but not the period. */
+  /** The selected rulers in the order of the ruler list. */
+  const playableRulerIds = $derived(data?.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id)) ?? []);
+  /** The visits of the selected rulers' journeys. The source filters apply, but not the period. */
+  const journeyVisits = $derived.by(() => {
+    if (!selection) return [];
+    const currentSelection = selection;
+    const items = allItems.filter((item) => passesSourceFilters(item, currentSelection));
+    return combinedVisits(items, playableRulerIds);
+  });
+
   function playJourneys() {
-    if (!data || !selection) return;
-    const rulerIds = data.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id));
-    const items = allItems.filter((item) => passesSourceFilters(item, selection));
-    const visitsToPlay = combinedVisits(items, rulerIds);
-    if (visitsToPlay.length === 0) {
-      playbackMessage = "Urvalet har inga brev med plats att spela upp.";
-      return;
-    }
-    playbackMessage = null;
-    playback.start(visitsToPlay, rulerIds.length > 1).catch((error: unknown) => {
-      playback.stop();
-      playbackMessage = `Uppspelningen avbröts: ${error instanceof Error ? error.message : String(error)}`;
-    });
+    void playback.start(journeyVisits, playableRulerIds.length > 1);
   }
 
   // Rulers at the same place are drawn side by side while their journeys are played together.
   const PLAYBACK_RULER_SPACING_PX = 8;
   const playbackRulerOffsets = $derived.by(() => {
-    const ids = data?.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id)) ?? [];
+    const ids = playableRulerIds;
     const offsets = new Map<string, number>();
     if (ids.length > 1) ids.forEach((id, index) => offsets.set(id, (index - (ids.length - 1) / 2) * PLAYBACK_RULER_SPACING_PX));
     return offsets;
@@ -147,7 +139,6 @@
       Det finns inga brev att visa än.
     {:else}
       {selectedItems.length} brev i urvalet, {locatedItems.length} med plats på kartan. {placeCount} orter.
-      {#if playbackMessage}<span class="playback-message">{playbackMessage}</span>{/if}
     {/if}
   </p>
 </header>
@@ -186,6 +177,7 @@
             onPeriodChange={(chosen) => (period = chosen)}
             onRulerRowClick={(rulerId) =>
               chooseRulers(rulersAfterClick(selectedRulerIds, rulerId, false, data?.rulers.map((ruler) => ruler.id) ?? []))}
+            canPlay={journeyVisits.length > 0}
             onPlay={playJourneys}
           />
           <MapLegend />
@@ -219,10 +211,6 @@
 </main>
 
 <style>
-  .playback-message {
-    margin-left: 0.5em;
-    color: var(--review-text);
-  }
   header h1 {
     font-weight: 300;
     font-size: clamp(30px, 4.4vw, 46px);
