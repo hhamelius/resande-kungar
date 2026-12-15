@@ -31,6 +31,8 @@
   let data = $state<AtlasData | null>(null);
   let coastline = $state<Coastline | null>(null);
   let loadError = $state<string | null>(null);
+  /** Why a journey could not be played, shown next to the selection summary. */
+  let playbackMessage = $state<string | null>(null);
 
   onMount(async () => {
     try {
@@ -92,6 +94,7 @@
   /** Choosing rulers stops a journey being played and shows their reigns, as in the prototype. */
   function chooseRulers(rulerIds: Set<string>) {
     playback.stop();
+    playbackMessage = null;
     selectedRulerIds = rulerIds;
     if (data && wholePeriod) period = periodForRulers(data.rulers, rulerIds, wholePeriod);
   }
@@ -101,9 +104,15 @@
     if (!data || !selection) return;
     const rulerIds = data.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id));
     const items = allItems.filter((item) => passesSourceFilters(item, selection));
-    playback.start(combinedVisits(items, rulerIds), rulerIds.length > 1).catch((error: unknown) => {
+    const visitsToPlay = combinedVisits(items, rulerIds);
+    if (visitsToPlay.length === 0) {
+      playbackMessage = "Urvalet har inga brev med plats att spela upp.";
+      return;
+    }
+    playbackMessage = null;
+    playback.start(visitsToPlay, rulerIds.length > 1).catch((error: unknown) => {
       playback.stop();
-      loadError = `Uppspelningen avbröts: ${error instanceof Error ? error.message : String(error)}`;
+      playbackMessage = `Uppspelningen avbröts: ${error instanceof Error ? error.message : String(error)}`;
     });
   }
 
@@ -136,6 +145,7 @@
       Det finns inga brev att visa än.
     {:else}
       {selectedItems.length} brev i urvalet, {locatedItems.length} med plats på kartan. {placeCount} orter.
+      {#if playbackMessage}<span class="playback-message">{playbackMessage}</span>{/if}
     {/if}
   </p>
 </header>
@@ -207,6 +217,10 @@
 </main>
 
 <style>
+  .playback-message {
+    margin-left: 0.5em;
+    color: var(--review-text);
+  }
   header h1 {
     font-weight: 300;
     font-size: clamp(30px, 4.4vw, 46px);
