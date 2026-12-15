@@ -113,7 +113,7 @@
 </script>
 
 <div class="figure" bind:clientWidth={width} bind:clientHeight={height}>
-  <svg bind:this={svgElement} role="img" aria-label="Karta över utfärdandeorter och resvägar">
+  <svg bind:this={svgElement} role="group" aria-label="Karta över utfärdandeorter och resvägar">
     <g transform={transform.toString()}>
       <path d={path(coastline.land)} fill="var(--land)" stroke="var(--coast)" stroke-width="0.8" vector-effect="non-scaling-stroke" />
       <path d={path(coastline.lakes)} fill="var(--lake)" stroke="var(--coast)" stroke-width="0.5" vector-effect="non-scaling-stroke" />
