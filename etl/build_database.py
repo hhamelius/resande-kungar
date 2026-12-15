@@ -20,7 +20,7 @@ csv.field_size_limit(10**9)
 
 # Swedish values in the CSV files -> English codes in the database
 CERTAINTY = {"hög": "high", "medel": "medium", "låg": "low"}
-PLACE_TYPE = {"plats": "place", "socken": "parish", "harad": "hundred", "landskap": "province"}
+PLACE_TYPE = {"plats": "place", "socken": "parish", "härad": "hundred", "landskap": "province"}
 LOCATION_PRECISION = {**PLACE_TYPE, "område": "area", "okänd": "unknown"}
 # From fine to coarse; 'area' and 'unknown' are not ranked
 PRECISION_ORDER = ["place", "parish", "hundred", "province"]
@@ -212,6 +212,8 @@ def main():
         if (location_precision == "unknown") != (identification == "unidentified"):
             sys.exit(f"{context}: lagesprecision 'okänd' and identifiering 'ej identifierad' must be used together "
                      f"(got '{curated['lagesprecision']}' and '{curated['identifiering']}')")
+        if location_precision == "area" and not curated["radie_km"]:
+            sys.exit(f"{context}: lagesprecision 'område' needs radie_km, which gives the size of the area")
         if location_precision == "unknown" and curated.get("lat"):
             sys.exit(f"{context}: a place with lagesprecision 'okänd' has no coordinate")
         values = (place_type, location_precision, identification,
