@@ -37,14 +37,18 @@ Det här görs en gång. Därefter sköter den automatiska deployen resten (näs
 3. **Docker:** Docker Engine med Compose-tillägget (`docker compose version` ska fungera).
 4. **Katalog och inställningar:** deployjobbet kopierar själv `deploy/` och `db/migrations/` till `/srv/resande-kungar/`, så på servern behövs bara katalogen och `.env`:
 
-       sudo mkdir -p /srv/resande-kungar/deploy
-       cd /srv/resande-kungar/deploy
-       sudo tee .env >/dev/null <<EOF
-       SITE_ADDRESS=kungar.hahamelius.se
-       POSTGRES_PASSWORD=$(openssl rand -hex 32)
-       IMAGE_TAG=latest
-       EOF
-       sudo chmod 600 .env
+   ```bash
+   sudo mkdir -p /srv/resande-kungar/deploy
+   cd /srv/resande-kungar/deploy
+   sudo tee .env >/dev/null <<EOF
+   SITE_ADDRESS=kungar.hahamelius.se
+   POSTGRES_PASSWORD=$(openssl rand -hex 32)
+   IMAGE_TAG=latest
+   EOF
+   sudo chmod 600 .env
+   ```
+
+   Katalogen och `.env` ägs nu av root. De ges till användaren `deploy` (`chown`) i första steget under "Det här behöver Henrik göra", annars kan deployjobbet inte skriva i katalogen eller läsa `.env`.
 
 5. **Starta:** gör stegen i "Det här behöver Henrik göra" nedan och kör sedan Deploy → Run workflow i Actions. Efter någon minut svarar <https://kungar.hahamelius.se>.
 
