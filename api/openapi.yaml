@@ -177,6 +177,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Place" }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   /places/{placeId}:
     get:
@@ -274,6 +275,10 @@ components:
     Certainty:
       type: string
       enum: [high, medium, low, missing]
+      description: |
+        A judgement of how reliable something is, from the curated source data. `missing` means
+        there is nothing to judge: no known place, or no coordinate. Used for two separate
+        things on a charter, see `placeCertainty` and `coordinateCertainty`.
 
     Location:
       type: object
@@ -368,8 +373,21 @@ components:
         placeSourceText:
           type: [string, "null"]
           description: How the place is attested, as written in the source data, e.g. 'i brevet "Datum Stokholm"'.
-        placeCertainty: { $ref: "#/components/schemas/Certainty" }
-        coordinateCertainty: { $ref: "#/components/schemas/Certainty" }
+        placeCertainty:
+          $ref: "#/components/schemas/Certainty"
+          description: |
+            How sure it is that the charter was issued at this place, i.e. how firmly the
+            charter is tied to the place (compare `placeEvidence`). `missing` when the place is
+            unknown.
+        coordinateCertainty:
+          $ref: "#/components/schemas/Certainty"
+          description: |
+            How sure the place's display point is, i.e. whether the coordinate really marks the
+            place. Independent of `placeCertainty`: a charter can be firmly dated "at Öninge"
+            while Öninge itself is only a guess on the map. When the charter's own source row has
+            no coordinate and the point comes from the curated list of places, this follows the
+            place's `identification` (certain → high, probable → medium, guess → low); a
+            certainty given in the source row is kept. `missing` when there is no coordinate.
         inStromberg:
           $ref: "#/components/schemas/SourceStatus"
           description: |
