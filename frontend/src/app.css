@@ -17,6 +17,7 @@
   --line: light-dark(#dde3e8, #24384a);
   --panel: light-dark(#ffffff, #132532);
   --review: #e07b00;
+  --review-text: light-dark(#b35f00, #f0a040);
 }
 
 * {

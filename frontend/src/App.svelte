@@ -3,7 +3,7 @@
   import type { Place } from "./lib/api/client";
   import { loadAtlasData, type AtlasData } from "./lib/data/loadAtlasData";
   import { rulerColors } from "./lib/domain/colors";
-  import { yearOf } from "./lib/domain/dates";
+  import { yearRange } from "./lib/domain/dates";
   import { hasLocation, selectCharters, withPlaces, type PlacedCharter, type Selection } from "./lib/domain/selection";
   import AtlasMap, { type Coastline } from "./lib/map/AtlasMap.svelte";
   import MapLegend from "./lib/map/MapLegend.svelte";
@@ -44,12 +44,12 @@
   let details = $state<DetailsContent | null>(null);
 
   // Until the time strip exists (#41) the whole period is shown.
+  const years = $derived(yearRange(data?.charters.map((charter) => charter.date) ?? []));
   const selection: Selection | null = $derived(
-    allItems.length > 0
+    years
       ? {
           rulerIds: selectedRulerIds,
-          fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
-          toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
+          ...years,
           onlyInStromberg,
           onlyDayPrecision,
           showUncertainPlaces,

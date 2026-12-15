@@ -12,12 +12,21 @@
   }
 
   let { items, rulersById, onSelect }: Props = $props();
+
+  // Only the first charters are drawn, so that a large selection does not build thousands of rows.
+  const PAGE_SIZE = 200;
+  let shownCount = $state(PAGE_SIZE);
+  $effect.pre(() => {
+    void items;
+    shownCount = PAGE_SIZE;
+  });
+  const shownItems = $derived(items.slice(0, shownCount));
 </script>
 
 <div class="panel">
   <h2>Brev i perioden ({items.length})</h2>
   <ol>
-    {#each items as item (item.charter.id)}
+    {#each shownItems as item (item.charter.id)}
       {@const { charter, place } = item}
       <li>
         <button onclick={() => onSelect(item)}>
@@ -30,6 +39,11 @@
       </li>
     {/each}
   </ol>
+  {#if items.length > shownCount}
+    <button class="more" onclick={() => (shownCount += PAGE_SIZE)}>
+      Visa fler ({items.length - shownCount} till)
+    </button>
+  {/if}
 </div>
 
 <style>
@@ -44,7 +58,7 @@
   li {
     border-top: 1px solid var(--line);
   }
-  button {
+  li button {
     all: unset;
     box-sizing: border-box;
     width: 100%;
@@ -54,9 +68,22 @@
     gap: 4px 10px;
     cursor: pointer;
   }
-  button:hover,
-  button:focus-visible {
+  li button:hover,
+  li button:focus-visible {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
+  .more {
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 8px 0 0;
+  }
+  .more:hover {
+    color: var(--ink);
+    text-decoration: underline;
   }
   .date {
     font-variant-numeric: tabular-nums;

@@ -38,10 +38,11 @@
       <p class="charter">
         <span class="date">{formatDateRange(charter.date)}</span> · {issuerNames(charter, rulersById)} · {sourceReference(charter)}
         <br />
-        <span class="note">
-          {certaintyDescription(charter)}
-          {#if charter.placeSourceText}{charter.placeSourceText}.{/if}
-        </span>
+        <span class="note">{certaintyDescription(charter)}</span>
+        {#if charter.placeSourceText}
+          <!-- Source text, shown as written. -->
+          <br /><span class="note">Ort enligt källan: {charter.placeSourceText}</span>
+        {/if}
         {#if charter.note}
           <br /><span class="note">{charter.note}</span>
         {/if}
@@ -68,6 +69,6 @@
     font-variant-numeric: tabular-nums;
   }
   .review {
-    color: #b35f00;
+    color: var(--review-text);
   }
 </style>
