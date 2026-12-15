@@ -61,6 +61,15 @@ Vid allra första starten är kartan tom några sekunder, tills `etl` har laddat
 
 Bygget bygger inte om allt vid varje ändring. Docker sparar varje steg, så efter en ändring i frontendens kod görs bara `npm run build` om, och beroendena (`npm ci`, Maven) hämtas bara om när `package-lock.json` eller `pom.xml` ändras.
 
+### Färdiga images från GitHub
+
+GitHub Actions (`.github/workflows/images.yml`) bygger images för backend, frontend och etl för både amd64 och arm64 vid varje merge till `main` och publicerar dem i GHCR som `ghcr.io/hhamelius/resande-kungar/<tjänst>`, taggade med commitens sha och `latest`. Då behöver inget byggas på datorn eller servern:
+
+    docker compose pull                       # hämtar de senaste images från main
+    docker compose up -d
+
+`IMAGE_TAG=<sha> docker compose pull` hämtar en viss commit i stället för `latest`. `docker compose up --build -d` bygger som förut från koden i den egna katalogen, t.ex. en gren som inte är mergad, och ersätter då de hämtade images lokalt tills nästa `pull`. Bara de lager som ändrats laddas ner.
+
 ### Utveckla med omladdning
 
 För att prova ändringar i koden snabbt körs den del man ändrar direkt på datorn, och resten i Docker. Då syns en ändring direkt utan att någon image byggs.
@@ -93,7 +102,7 @@ Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbe
 4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend. *(klart, se `api/README.md`)*
 5. **Backend i Java** (Quarkus) som implementerar kontraktet, med kontraktstester mot en riktig Postgres. *(klart, se `backend/README.md`)*
 6. **Frontend** i Svelte + TypeScript; d3-kartan portas. *(klart, se `frontend/README.md`)*
-7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR.
+7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR. *(images: se "Färdiga images från GitHub")*
 8. **Deploy till Hetzner** med Docker Compose + Caddy, via SSH vid merge till `main`. Ett första skelett kan gå ut redan efter steg 3–4.
 9. **Agenter.** En agent för backend och databas, en för frontend, med issues som arbetskö. Startas en i taget så att kostnaden kan följas.
 

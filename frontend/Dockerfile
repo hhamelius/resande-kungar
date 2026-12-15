@@ -3,7 +3,9 @@
 #   docker build --build-context api=api -t resande-kungar-frontend frontend
 # The base images exist for both amd64 (the server) and arm64 (Apple Silicon).
 
-FROM node:22-alpine AS build
+# The build stage runs on the build machine's own platform: the built site is the same for every
+# platform, so only the nginx stage below is built per platform
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /source/frontend
 # Dependencies first, so that they are cached as long as package-lock.json is unchanged
 COPY package.json package-lock.json ./
