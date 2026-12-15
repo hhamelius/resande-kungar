@@ -4,7 +4,7 @@ import { isPlaceUncertain } from "./placeCertainty";
 import { hasLocation, type PlacedCharter } from "./selection";
 
 /** Day-dated charters from the same place this close in time count as one visit. */
-export const SAME_VISIT_MAX_GAP_DAYS = 60;
+export const SAME_VISIT_MAX_GAP_DAYS = 14;
 
 /**
  * One stay at a place: consecutive charters from the same place in display order.

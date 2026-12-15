@@ -12,12 +12,13 @@ const placesById = new Map([stockholm, uppsala, somewhereInTiohärad, unidentifi
 const day = (iso: string) => ({ from: iso, to: iso, precision: "day" as const });
 
 describe("visits", () => {
-  it("joins charters from the same place close in time and orders by display midpoint", () => {
+  it("joins charters from the same place within two weeks and orders by display midpoint", () => {
     const items = withPlaces(
       [
         charter({ id: 3, placeId: 2, date: day("1280-06-01") }),
         charter({ id: 1, placeId: 1, date: day("1280-01-01") }),
-        charter({ id: 2, placeId: 1, date: day("1280-02-15") }),
+        charter({ id: 2, placeId: 1, date: day("1280-01-12") }),
+        charter({ id: 6, placeId: 1, date: day("1280-03-02") }),
         charter({ id: 4, placeId: 1, date: day("1281-01-01") }),
         charter({ id: 5, placeId: 4, date: day("1281-02-01") }),
       ],
@@ -26,6 +27,7 @@ describe("visits", () => {
     const result = visits(items, "magnus_ladulas");
     expect(result.map((visit) => [visit.place.name, visit.charters.map((item) => item.charter.id)])).toEqual([
       ["Stockholm", [1, 2]],
+      ["Stockholm", [6]],
       ["Uppsala", [3]],
       ["Stockholm", [4]],
     ]);
@@ -75,13 +77,13 @@ describe("visitDurationMs", () => {
     const items = withPlaces(
       [
         charter({ id: 1, placeId: 1, date: day("1280-01-01") }),
-        charter({ id: 2, placeId: 1, date: day("1280-01-21") }),
+        charter({ id: 2, placeId: 1, date: day("1280-01-11") }),
         charter({ id: 3, placeId: 2, date: day("1280-06-01") }),
       ],
       placesById,
     );
     const [long, short] = visits(items, "magnus_ladulas");
-    expect(visitDurationMs(long!)).toBe(900 + 20 * 15);
+    expect(visitDurationMs(long!)).toBe(900 + 10 * 15);
     expect(visitDurationMs(short!)).toBe(900);
     expect(visitDurationMs({ ...long!, endTime: long!.startTime + 365 * 86_400_000 })).toBe(3000);
   });

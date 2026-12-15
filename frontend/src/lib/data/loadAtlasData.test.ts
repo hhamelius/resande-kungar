@@ -21,6 +21,17 @@ describe("loadAtlasData", () => {
     expect(get).toHaveBeenCalledTimes(3);
   });
 
+  it("keeps a charter once if it comes on two pages", async () => {
+    const pages = [
+      { items: Array.from({ length: 1000 }, (_, index) => charter({ id: index + 1 })), places: [place()], total: 1001, limit: 1000, offset: 0 },
+      { items: [charter({ id: 1000 })], places: [place()], total: 1001, limit: 1000, offset: 1000 },
+    ];
+    const get = vi.fn(async (path: string, options?: { params: { query: { offset: number } } }) =>
+      path === "/rulers" ? { data: [ruler()] } : { data: pages[options!.params.query.offset / 1000] },
+    );
+    expect((await loadAtlasData({ GET: get } as never)).charters).toHaveLength(1000);
+  });
+
   it("reports an error when the API does not answer", async () => {
     const get = vi.fn(async () => ({ error: { title: "Internal Server Error", status: 500 } }));
     await expect(loadAtlasData({ GET: get } as never)).rejects.toThrow("Kunde inte läsa regenterna");

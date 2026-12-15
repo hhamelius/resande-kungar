@@ -3,7 +3,7 @@
   import type { Place } from "./lib/api/client";
   import { loadAtlasData, type AtlasData } from "./lib/data/loadAtlasData";
   import { rulerColors } from "./lib/domain/colors";
-  import { yearOf } from "./lib/domain/dates";
+  import { yearRange } from "./lib/domain/dates";
   import { combinedVisits } from "./lib/domain/journey";
   import { periodForRulers, type YearPeriod } from "./lib/domain/period";
   import { rulersAfterClick } from "./lib/domain/rulerSelection";
@@ -61,12 +61,9 @@
   let period = $state<YearPeriod | null>(null);
   const playback = new Playback();
 
-  /** The years the data covers. */
-  function wholePeriodOf(atlasData: AtlasData): YearPeriod {
-    return {
-      fromYear: Math.min(...atlasData.charters.map((charter) => yearOf(charter.date.from))),
-      toYear: Math.max(...atlasData.charters.map((charter) => yearOf(charter.date.to))),
-    };
+  /** The years the data covers, null when there are no charters. */
+  function wholePeriodOf(atlasData: AtlasData): YearPeriod | null {
+    return yearRange(atlasData.charters.map((charter) => charter.date));
   }
   const wholePeriod = $derived(data ? wholePeriodOf(data) : null);
 
