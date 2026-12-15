@@ -4,7 +4,7 @@ import type { Charter, Place } from "../api/client";
  * How a charter's place is drawn on the map, combining the separate judgements in the data:
  * - `firm`: certain place in a known spot, filled dot.
  * - `approximate`: parish, hundred, probable identification, a radius over 2 km or a coordinate
- *   that is not certain, open dot.
+ *   that is not certain or no known radius, open dot.
  * - `uncertain`: only a province or a looser area, a guessed identification or a weak tie between
  *   charter and place, dashed dot. These are hidden by "Visa gissade orter".
  */
@@ -25,7 +25,8 @@ export function placeDisplayCertainty(charter: Charter, place: Place | null): Pl
     !place ||
     place.locationPrecision !== "place" ||
     place.identification !== "certain" ||
-    (place.uncertaintyRadiusKm ?? 0) > POINT_RADIUS_KM ||
+    place.uncertaintyRadiusKm == null || // a missing radius is not a known point
+    place.uncertaintyRadiusKm > POINT_RADIUS_KM ||
     charter.coordinateCertainty !== "high"
   ) {
     return "approximate";
