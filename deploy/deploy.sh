@@ -26,8 +26,9 @@ else
 fi
 
 docker compose up -d --remove-orphans
-# Exits with etl's exit code. If loading fails, the backend keeps serving the previous data.
+# Exits with etl's exit code. If loading fails, the new version runs with the previous data.
 docker compose wait etl
-# Old images are not needed; the previous version can be pulled again by its sha
-docker image prune --force
+# Removes images that no container uses and that are older than a week; an older version can
+# be pulled again by its sha
+docker image prune --all --force --filter "until=168h"
 echo "Running $image_tag"

@@ -43,7 +43,7 @@ Lösenordet behöver inte finnas någon annanstans än i `.env` på servern. Byt
 
 ## Automatisk deploy
 
-`.github/workflows/deploy.yml` körs när `images.yml` har publicerat images för en commit på `main`. Det loggar in på servern med SSH, kopierar `deploy/` och `db/migrations/` till `/srv/resande-kungar/` (utan att röra `.env`), kör `deploy/deploy.sh <commitens sha>` och kontrollerar sedan att kartan och API:t svarar på <https://kungar.hahamelius.se>. Går något fel blir körningen röd. Misslyckas dataladdningen fortsätter backenden med föregående data.
+`.github/workflows/deploy.yml` körs när `images.yml` har publicerat images för en commit på `main`. Det loggar in på servern med SSH, kopierar `deploy/` och `db/migrations/` till `/srv/resande-kungar/` (utan att röra `.env`), kör `deploy/deploy.sh <commitens sha>` och kontrollerar sedan att kartan och API:t svarar på <https://kungar.hahamelius.se>. Går något fel blir körningen röd. Misslyckas dataladdningen körs den nya versionen ändå, men med föregående data, eftersom laddningen byter data i en enda transaktion.
 
 Samma deploy kan köras för hand från fliken Actions (Deploy → Run workflow), och en tidigare version körs med `deploy/deploy.sh <äldre sha>` på servern.
 
