@@ -9,7 +9,6 @@
   import { rulersAfterClick } from "./lib/domain/rulerSelection";
   import {
     hasLocation,
-    passesSourceFilters,
     selectCharters,
     withPlaces,
     type PlacedCharter,
@@ -80,10 +79,12 @@
       : null,
   );
 
-  // The details panel shows charters from the selection it was opened in, so it is closed when the selection changes.
+  // The details panel and a journey being played show the selection they started from, so both are
+  // closed when the selection (rulers, period or filters) changes.
   $effect.pre(() => {
     void selection;
     details = null;
+    playback.stop();
   });
   const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
@@ -98,13 +99,8 @@
 
   /** The selected rulers in the order of the ruler list. */
   const playableRulerIds = $derived(data?.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id)) ?? []);
-  /** The visits of the selected rulers' journeys. The source filters apply, but not the period. */
-  const journeyVisits = $derived.by(() => {
-    if (!selection) return [];
-    const currentSelection = selection;
-    const items = allItems.filter((item) => passesSourceFilters(item, currentSelection));
-    return combinedVisits(items, playableRulerIds);
-  });
+  /** The visits of the selected rulers' journeys within the chosen period and filters. */
+  const journeyVisits = $derived(combinedVisits(selectedItems, playableRulerIds));
 
   function playJourneys() {
     void playback.start(journeyVisits, playableRulerIds.length > 1);
