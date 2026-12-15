@@ -1,0 +1,74 @@
+name: Deploy stack
+
+# Starts the server's stack (deploy/compose.yaml) with the latest published images and
+# SITE_ADDRESS=localhost, and checks that the map and the API answer through Caddy over HTTPS.
+# Tests the deploy configuration itself; the images are tested in backend.yml and frontend.yml.
+# Limitation: the images are the latest from main, so a PR that changes db/migrations together
+# with backend or etl code is tested against the previous images here (backend.yml covers that).
+
+on:
+  pull_request:
+    paths:
+      - "deploy/**"
+      - "db/migrations/**"
+      - ".github/workflows/deploy-stack.yml"
+  push:
+    branches: [main]
+    paths:
+      - "deploy/**"
+      - "db/migrations/**"
+      - ".github/workflows/deploy-stack.yml"
+
+concurrency:
+  group: deploy-stack-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Settings for a local run
+        run: |
+          {
+            echo "SITE_ADDRESS=localhost"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
+            echo "IMAGE_TAG=latest"
+          } > .env
+
+      - name: Start the stack
+        run: docker compose up -d
+
+      - name: Wait for the data loading
+        # Exits with the exit code of the etl container
+        run: docker compose wait etl
+
+      - name: The API answers through Caddy over HTTPS
+        run: |
+          # Caddy uses its own certificate for localhost, hence --insecure
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --insecure https://localhost/api/v1/rulers -o rulers.json; then break; fi
+            sleep 2
+          done
+          jq -e 'type == "array" and length > 0' rulers.json
+
+      - name: The map is served, and http redirects to https
+        run: |
+          curl --silent --fail --insecure https://localhost/ | grep -q '<div id="app"'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost/)" = "308"
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes
