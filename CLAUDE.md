@@ -32,7 +32,9 @@ Detta är projektets viktigaste regel och gäller alla lager (CSV, databas, API,
 ## Arbetssätt
 
 - Alla ändringar sker via pull request mot `main`. Pusha aldrig direkt till `main`.
-- En PR gör en avgränsad sak. Beskriv vad och varför, och hur det är testat.
+- **En PR per underärende.** En PR gör en avgränsad sak och är så liten som möjligt, så att den går att granska. Dela upp större arbete i flera PR:er i stället för att samla det i en. Skriv `Closes #n` för ärendet den löser.
+- **Läsguide först i varje PR-beskrivning.** Börja med en kort läsguide som pekar ut de få filer där den riktiga logiken finns och vad granskaren bör titta på där. Säg också vilka filer som är boilerplate, konfiguration eller genererad kod och kan skummas.
+- Beskriv sedan vad och varför, och hur det är testat.
 - Bygg om och kontrollera innan PR: `cd etl && python3 build_database.py` ska gå utan nya varningar, om inte varningen förklaras i PR:en.
 - Ändringar i `backend/`, `api/openapi.yaml` eller `db/migrations/`: `cd backend && ./mvnw verify` ska gå grönt (kräver Docker). Testerna validerar varje svar mot kontraktet.
 - Följ planen i README steg för steg. Börja inte på senare steg (t.ex. backend eller deploy) utan att ägaren bett om det.
