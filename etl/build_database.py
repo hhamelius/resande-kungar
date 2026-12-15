@@ -252,7 +252,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (SystemExit, Exception) as error:
+    except BaseException as error:  # also KeyboardInterrupt
         # Never leave a half-built database behind that could be used by mistake
         if not (isinstance(error, SystemExit) and error.code in (0, None)) and DATABASE_PATH.exists():
             DATABASE_PATH.unlink()
