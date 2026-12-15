@@ -59,4 +59,5 @@ Reglerna finns i `src/lib/domain/` och är desamma som i prototypen, uttryckta i
 - **Säker ort** (fylld punkt): resten.
 - **Resvägens sträcka** är streckad när något av breven inte är dagdaterat eller orten inte är säker (alltså även socken, härad och radie över 2 km). Henrik 2026-12-15; prototypen streckade bara osäkra orter och härad.
 - **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera brevet på tidsaxeln. Den sparas och visas aldrig som datum.
+- **Perioden** när regenter väljs är deras regeringstid med ett års marginal åt båda hållen (som i prototypen). Är början eller slutet okänt för någon vald regent lämnas perioden öppen åt det hållet.
 - **Besök** i uppspelningen: dagdaterade brev från samma ort i följd, högst 14 dagar isär, slås ihop (prototypen hade 60 dagar; Henrik: brev 50 dagar isär är olika tillfällen). Brev daterade till månad, år eller intervall blir alltid egna besök, så att en vistelse aldrig ser längre eller mer exakt ut än källorna.

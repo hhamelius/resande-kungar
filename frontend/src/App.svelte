@@ -95,7 +95,10 @@
     if (!data || !selection) return;
     const rulerIds = data.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id));
     const items = allItems.filter((item) => passesSourceFilters(item, selection));
-    void playback.start(combinedVisits(items, rulerIds), rulerIds.length > 1);
+    playback.start(combinedVisits(items, rulerIds), rulerIds.length > 1).catch((error: unknown) => {
+      playback.stop();
+      loadError = `Uppspelningen avbröts: ${error instanceof Error ? error.message : String(error)}`;
+    });
   }
 
   // Rulers at the same place are drawn side by side while their journeys are played together.
@@ -123,6 +126,8 @@
       Kunde inte läsa data: {loadError}
     {:else if !data}
       Laddar brev …
+    {:else if data.charters.length === 0}
+      Det finns inga brev att visa än.
     {:else}
       {selectedItems.length} brev i urvalet, {locatedItems.length} med plats på kartan. {placeCount} orter.
     {/if}

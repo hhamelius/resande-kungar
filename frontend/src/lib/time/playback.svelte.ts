@@ -1,12 +1,12 @@
-import type { Place } from "../api/client";
 import { visitDurationMs, type Visit } from "../domain/journey";
 import { isPlaceUncertain } from "../domain/placeCertainty";
+import type { LocatedPlace } from "../domain/selection";
 
 /** A place lit up on the map while the journey is played. */
 export interface PlaybackLight {
   key: string;
   rulerId: string;
-  place: Place & { location: NonNullable<Place["location"]> };
+  place: LocatedPlace;
   /** `on` while the ruler is there, `fading` once the ruler has left. */
   phase: "on" | "fading";
   uncertain: boolean;
@@ -23,7 +23,10 @@ export class Playback {
   visitIndex = $state(0);
   visitCount = $state(0);
   multipleRulers = $state(false);
-  /** Display time of the playhead, for the time strip. null when nothing is played. */
+  /**
+   * Position of the playhead on the time strip, moving between the display midpoints of the
+   * visit's first and last charter. For drawing only: never shown or stored as a date.
+   */
   headTime = $state<number | null>(null);
   lights = $state<PlaybackLight[]>([]);
   /** Number of places visited, set when the journey has been played to the end. */
@@ -80,7 +83,7 @@ export class Playback {
     const uncertain = visit.charters.some(({ charter, place }) => isPlaceUncertain(charter, place));
     let light = this.lights.find((existing) => existing.key === key);
     if (!light) {
-      this.lights.push({ key, rulerId: visit.rulerId, place: visit.place as PlaybackLight["place"], phase: "on", uncertain });
+      this.lights.push({ key, rulerId: visit.rulerId, place: visit.place, phase: "on", uncertain });
       light = this.lights[this.lights.length - 1]!;
     }
     light.phase = "on";
@@ -88,7 +91,11 @@ export class Playback {
     return light;
   }
 
-  /** Calls `onProgress` with 0–1 on each frame, pausing when paused. false if stopped meanwhile. */
+  /**
+   * Calls `onProgress` with 0–1 on each frame, pausing when paused. false if stopped meanwhile.
+   * A stopped run notices it on its next frame, which a hidden browser tab can delay; `#run`
+   * keeps it from changing anything after a new run has started.
+   */
   #animate(run: number, durationMs: number, onProgress: (progress: number) => void): Promise<boolean> {
     return new Promise((resolve) => {
       let elapsed = 0;
