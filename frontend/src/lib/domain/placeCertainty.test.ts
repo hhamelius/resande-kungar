@@ -12,6 +12,7 @@ describe("placeDisplayCertainty", () => {
     ["a farm known only to its hundred", place({ locationPrecision: "hundred", uncertaintyRadiusKm: 15 })],
     ["a probable identification", place({ identification: "probable" })],
     ["a radius over 2 km", place({ uncertaintyRadiusKm: 5 })],
+    ["a missing radius", place({ uncertaintyRadiusKm: null })],
   ])("is approximate for %s", (_description, approximatePlace) => {
     expect(placeDisplayCertainty(charter(), approximatePlace)).toBe("approximate");
   });
