@@ -16,7 +16,7 @@
   {:then rulers}
     <ul>
       {#each rulers as ruler (ruler.id)}
-        <li>{ruler.name}{ruler.reignStart != null ? ` (${ruler.reignStart}–${ruler.reignEnd ?? ""})` : ""}</li>
+        <li>{ruler.name}{ruler.reignStart != null && ruler.reignEnd != null ? ` (${ruler.reignStart}–${ruler.reignEnd})` : ""}</li>
       {/each}
     </ul>
   {:catch error}
