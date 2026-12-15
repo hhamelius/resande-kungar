@@ -1,25 +1,93 @@
 <script lang="ts">
-  import { apiClient, type Ruler } from "./lib/api/client";
+  import { onMount } from "svelte";
+  import { loadAtlasData, type AtlasData } from "./lib/data/loadAtlasData";
+  import { rulerColors } from "./lib/domain/colors";
+  import { yearRange } from "./lib/domain/dates";
+  import { hasLocation, selectCharters, withPlaces, type Selection } from "./lib/domain/selection";
+  import AtlasMap from "./lib/map/AtlasMap.svelte";
+  import { loadCoastline, type Coastline } from "./lib/map/coastline";
 
-  // Placeholder until the map is ported (#19): shows that the typed client reaches the API.
-  async function loadRulers(): Promise<Ruler[]> {
-    const { data, error } = await apiClient.GET("/rulers");
-    if (error || !data) throw new Error("Kunde inte läsa regenterna från API:t");
-    return data;
-  }
+  let data = $state<AtlasData | null>(null);
+  let coastline = $state<Coastline | null>(null);
+  let loadError = $state<string | null>(null);
+
+  onMount(async () => {
+    try {
+      const [atlasData, loadedCoastline] = await Promise.all([loadAtlasData(), loadCoastline()]);
+      coastline = loadedCoastline;
+      data = atlasData;
+    } catch (error) {
+      loadError = error instanceof Error ? error.message : String(error);
+    }
+  });
+
+  const allItems = $derived(data ? withPlaces(data.charters, data.placesById) : []);
+  const colors = $derived(rulerColors(data?.rulers ?? []));
+
+  // Until the side panel and time strip exist (#40, #41): everything is selected.
+  const years = $derived(yearRange(data?.charters.map((charter) => charter.date) ?? []));
+  const selection: Selection | null = $derived(
+    data && years
+      ? {
+          rulerIds: new Set(data.rulers.map((ruler) => ruler.id)),
+          ...years,
+          onlyInStromberg: false,
+          onlyDayPrecision: false,
+          showUncertainPlaces: true,
+        }
+      : null,
+  );
+  const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
+  const locatedItems = $derived(selectedItems.filter(hasLocation));
+  const placeCount = $derived(new Set(locatedItems.map((item) => item.place.id)).size);
 </script>
 
-<main>
+<header class="band">
   <h1>Resande kungar</h1>
-  {#await loadRulers()}
-    <p>Laddar …</p>
-  {:then rulers}
-    <ul>
-      {#each rulers as ruler (ruler.id)}
-        <li>{ruler.name}{ruler.reignStart != null || ruler.reignEnd != null ? ` (${ruler.reignStart ?? "?"}–${ruler.reignEnd ?? "?"})` : ""}</li>
-      {/each}
-    </ul>
-  {:catch error}
-    <p>{error.message}</p>
-  {/await}
+  <p>
+    {#if loadError}
+      Kunde inte läsa data: {loadError}
+    {:else if !data}
+      Laddar brev …
+    {:else}
+      {selectedItems.length} brev i urvalet, {locatedItems.length} med plats på kartan. {placeCount} orter.
+    {/if}
+  </p>
+</header>
+
+<main class="band">
+  {#if selection && coastline}
+    <AtlasMap
+      {coastline}
+      {allItems}
+      items={selectedItems}
+      selectedRulerIds={selection.rulerIds}
+      rulerColors={colors}
+      showRoutes={false}
+      showUncertaintyAreas={true}
+      markPlacesToReview={true}
+    />
+  {/if}
+  <p class="note">
+    Data: SDHK (Riksarkivet, via Språkbanken, CC BY 4.0) och Strömbergs bok. Kustlinje: Natural Earth (nutida, inte medeltida
+    strandlinje).
+  </p>
 </main>
+
+<style>
+  header h1 {
+    font-weight: 300;
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  main {
+    padding-top: 0;
+  }
+</style>
