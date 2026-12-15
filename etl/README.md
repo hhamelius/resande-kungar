@@ -6,7 +6,14 @@ Nya regenter: lägg till en rad i `regenter.csv` (med `kallfil`) och kör skript
 
 Kartprototypen ligger i `../prototype/karta/` (index.html + geo.json + karta_data.json).
 
-Genererade filer (`resande_kungar.sqlite`, `karta_data.json`) committas inte. SQLite-databasen ersätts senare av Postgres (se `../db/`); skriptet ligger kvar som ETL tills vidare.
+Genererade filer (`resande_kungar.sqlite`, `karta_data.json`) committas inte.
+
+## Till Postgres
+
+`ladda_postgres.py` kopierar den färdiga SQLite-databasen till Postgres (schemat skapas av Flyway, se `../db/README.md`). All tolkning av CSV-filerna sker fortfarande i `bygg_databas.py`. Laddningen tömmer och fyller alla tabeller i en transaktion. `DATABASE_URL` styr vilken databas som används; standard är den lokala från `../db/compose.yaml`.
+
+    pip install -r requirements.txt
+    python3 bygg_databas.py && python3 ladda_postgres.py
 
 ## Rådata från SDHK
 

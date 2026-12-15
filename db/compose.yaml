@@ -1,0 +1,33 @@
+# Lokal Postgres för utveckling. Starta från repots rot:
+#   docker compose -f db/compose.yaml up -d
+# Flyway kör migreringarna i db/migrations/ och avslutar sedan.
+name: resande-kungar
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: resande_kungar
+      POSTGRES_USER: kungar
+      POSTGRES_PASSWORD: kungar        # bara lokal utveckling
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kungar -d resande_kungar"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  flyway:
+    image: flyway/flyway:11
+    command: -url=jdbc:postgresql://postgres:5432/resande_kungar -user=kungar -password=kungar -locations=filesystem:/flyway/sql -connectRetries=10 migrate
+    volumes:
+      - ./migrations:/flyway/sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
