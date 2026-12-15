@@ -13,6 +13,9 @@ services:
     build: etl
     environment:
       DATABASE_URL: postgresql://kungar:kungar@postgres:5432/resande_kungar   # local development only
+    # --yes: the database is called postgres inside Docker, not localhost, so load_postgres.py needs
+    # to be told that emptying it is intended. It is the database of this stack only.
+    command: ["sh", "-c", "./fetch_sdhk.sh && python3 build_database.py && python3 load_postgres.py --yes"]
     depends_on:
       flyway:
         condition: service_completed_successfully

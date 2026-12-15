@@ -15,6 +15,6 @@ COPY . .
 RUN useradd --create-home etl && chown -R etl /etl
 USER etl
 
-# The target is given with DATABASE_URL. --yes is needed because the database is not on
-# localhost inside Docker: all tables in that database are emptied and refilled.
-CMD ["sh", "-c", "./fetch_sdhk.sh && python3 build_database.py && python3 load_postgres.py --yes"]
+# The target is given with DATABASE_URL. load_postgres.py refuses to empty any database other than
+# the local default unless it is given --yes; that is left to whoever runs the image (compose.yaml)
+CMD ["sh", "-c", "./fetch_sdhk.sh && python3 build_database.py && python3 load_postgres.py"]
