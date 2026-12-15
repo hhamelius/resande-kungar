@@ -3,6 +3,8 @@ name: Deploy stack
 # Starts the server's stack (deploy/compose.yaml) with the latest published images and
 # SITE_ADDRESS=localhost, and checks that the map and the API answer through Caddy over HTTPS.
 # Tests the deploy configuration itself; the images are tested in backend.yml and frontend.yml.
+# Limitation: the images are the latest from main, so a PR that changes db/migrations together
+# with backend or etl code is tested against the previous images here (backend.yml covers that).
 
 on:
   pull_request:
