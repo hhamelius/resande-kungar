@@ -21,6 +21,15 @@
   }
 
   let { content, rulersById }: Props = $props();
+
+  // A place can have hundreds of charters: they are drawn 200 at a time.
+  const PAGE_SIZE = 200;
+  let shownCount = $state(PAGE_SIZE);
+  $effect.pre(() => {
+    void content;
+    shownCount = PAGE_SIZE;
+  });
+  const shownCharters = $derived(content?.charters.slice(0, shownCount) ?? []);
 </script>
 
 <div class="panel details" aria-live="polite">
@@ -34,7 +43,7 @@
         <p class="note review"><span class="review-mark">?</span> Att se över: {content.place.reviewReason}</p>
       {/if}
     {/if}
-    {#each content.charters as { charter } (charter.id)}
+    {#each shownCharters as { charter } (charter.id)}
       <p class="charter">
         <span class="date">{formatDateRange(charter.date)}</span> · {issuerNames(charter, rulersById)} · {sourceReference(charter)}
         <br />
@@ -48,6 +57,11 @@
         {/if}
       </p>
     {/each}
+    {#if content.charters.length > shownCount}
+      <button class="more" onclick={() => (shownCount += PAGE_SIZE)}>
+        Visa fler ({content.charters.length - shownCount} till)
+      </button>
+    {/if}
   {/if}
 </div>
 
@@ -64,6 +78,19 @@
   }
   .charter {
     margin-top: 8px;
+  }
+  .more {
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 8px 0 0;
+  }
+  .more:hover {
+    color: var(--ink);
+    text-decoration: underline;
   }
   .date {
     font-variant-numeric: tabular-nums;
