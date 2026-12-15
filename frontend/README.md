@@ -18,7 +18,7 @@ API-typerna genereras från `../api/openapi.yaml` med [openapi-typescript](https
 
     npm run generate:api
 
-Skriptet skriver `src/lib/api/schema.d.ts`. Filen är genererad och ligger inte i git. `dev`, `build` och `test` kör skriptet först, så typerna följer alltid kontraktet. Ändras kontraktet så att frontenden inte längre stämmer, fallerar typkontrollen i `npm run build`.
+Skriptet skriver `src/lib/api/schema.d.ts`. Filen är genererad och ligger inte i git. `dev`, `build` och `test` kör skriptet först, så typerna följer alltid kontraktet. Ändras `openapi.yaml` medan `npm run dev` körs, kör `npm run generate:api` igen (eller starta om). Ändras kontraktet så att frontenden inte längre stämmer, fallerar typkontrollen i `npm run build`.
 
 Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch](https://openapi-ts.dev/openapi-fetch/)). Sökvägar, parametrar och svar kontrolleras mot kontraktet när koden typkontrolleras:
 
