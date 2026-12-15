@@ -4,7 +4,7 @@ Webbfrontend (steg 6) i [Svelte 5](https://svelte.dev) och TypeScript, byggd med
 
 ## Kom igång
 
-Kräver Node 22 eller senare. Starta databasen och backenden först (se `../db/README.md` och `../backend/README.md`), sedan:
+Kräver Node 22.12 eller senare. Starta databasen och backenden först (se `../db/README.md` och `../backend/README.md`), sedan:
 
     cd frontend
     npm install
@@ -47,3 +47,14 @@ Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch]
 | `public/coastline.json` | Kustlinje och sjöar från Natural Earth (nutida), samma som i prototypen |
 
 Kartan ritas med Svelte. d3 används bara för projektion, geografiska former och zoom, så att det som ritas syns direkt i komponentens markup.
+
+## Hur säkerheten visas
+
+Reglerna finns i `src/lib/domain/` och är desamma som i prototypen, uttryckta i kontraktets fält:
+
+- **Osäker ort** (streckad ring, döljs med "Visa gissade orter"): lägesprecision `province` eller `area`, identifiering `guess`, eller brevets `placeCertainty` är `low`. *Antagande:* ett `area` räknas som osäkert oavsett radie, eftersom prototypen visade det som landskap.
+- **Ungefärlig ort** (ofylld ring): socken, härad, trolig identifiering, radie över 2 km eller `coordinateCertainty` under `high`.
+- **Säker ort** (fylld punkt): resten.
+- **Resvägens sträcka** är streckad när något av breven inte är dagdaterat, har osäker ort eller bara är känt till häradet.
+- **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera brevet på tidsaxeln. Den sparas och visas aldrig som datum.
+- **Besök** i uppspelningen: dagdaterade brev från samma ort i följd, högst 60 dagar isär, slås ihop. Brev daterade till månad, år eller intervall blir alltid egna besök, så att en vistelse aldrig ser längre eller mer exakt ut än källorna.
