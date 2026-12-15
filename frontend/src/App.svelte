@@ -1,10 +1,17 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { Place } from "./lib/api/client";
   import { loadAtlasData, type AtlasData } from "./lib/data/loadAtlasData";
   import { rulerColors } from "./lib/domain/colors";
   import { yearOf } from "./lib/domain/dates";
-  import { hasLocation, selectCharters, withPlaces, type Selection } from "./lib/domain/selection";
+  import { hasLocation, selectCharters, withPlaces, type PlacedCharter, type Selection } from "./lib/domain/selection";
   import AtlasMap, { type Coastline } from "./lib/map/AtlasMap.svelte";
+  import MapLegend from "./lib/map/MapLegend.svelte";
+  import CharterList from "./lib/panels/CharterList.svelte";
+  import FilterPanels from "./lib/panels/FilterPanels.svelte";
+  import PlaceDetails, { type DetailsContent } from "./lib/panels/PlaceDetails.svelte";
+  import ReviewList from "./lib/panels/ReviewList.svelte";
+  import RulerPicker from "./lib/panels/RulerPicker.svelte";
 
   let data = $state<AtlasData | null>(null);
   let coastline = $state<Coastline | null>(null);
@@ -16,26 +23,46 @@
       if (!coastlineResponse.ok) throw new Error("Kunde inte läsa kustlinjen.");
       coastline = await coastlineResponse.json();
       data = atlasData;
+      selectedRulerIds = new Set(atlasData.rulers.map((ruler) => ruler.id));
     } catch (error) {
       loadError = error instanceof Error ? error.message : String(error);
     }
   });
 
   const allItems = $derived(data ? withPlaces(data.charters, data.placesById) : []);
+  const rulersById = $derived(new Map(data?.rulers.map((ruler) => [ruler.id, ruler]) ?? []));
   const colors = $derived(rulerColors(data?.rulers ?? []));
 
-  // Until the side panel and time strip exist (#40, #41): everything is selected.
+  // What the user has chosen. Defaults as in the prototype.
+  let selectedRulerIds = $state<Set<string>>(new Set());
+  let onlyInStromberg = $state(false);
+  let onlyDayPrecision = $state(false);
+  let showUncertainPlaces = $state(true);
+  let showRoutes = $state(false);
+  let showUncertaintyAreas = $state(true);
+  let markPlacesToReview = $state(true);
+  let details = $state<DetailsContent | null>(null);
+
+  // Until the time strip exists (#41) the whole period is shown.
   const selection: Selection = $derived({
-    rulerIds: new Set(data?.rulers.map((ruler) => ruler.id) ?? []),
+    rulerIds: selectedRulerIds,
     fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
     toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
-    onlyInStromberg: false,
-    onlyDayPrecision: false,
-    showUncertainPlaces: true,
+    onlyInStromberg,
+    onlyDayPrecision,
+    showUncertainPlaces,
   });
   const selectedItems = $derived(selectCharters(allItems, selection));
   const locatedItems = $derived(selectedItems.filter(hasLocation));
   const placeCount = $derived(new Set(locatedItems.map((item) => item.place.id)).size);
+
+  function showPlace(place: Place, charters: PlacedCharter[]) {
+    details = { title: place.name, place, charters };
+  }
+
+  function showCharter(item: PlacedCharter) {
+    details = { title: item.place?.name ?? "Utan ort", place: item.place, charters: [item] };
+  }
 </script>
 
 <header class="band">
@@ -53,16 +80,41 @@
 
 <main class="band">
   {#if data && coastline}
-    <AtlasMap
-      {coastline}
-      {allItems}
-      items={selectedItems}
-      selectedRulerIds={selection.rulerIds}
-      rulerColors={colors}
-      showRoutes={false}
-      showUncertaintyAreas={true}
-      markPlacesToReview={true}
-    />
+    <div class="layout">
+      <div class="column">
+        <AtlasMap
+          {coastline}
+          {allItems}
+          items={selectedItems}
+          selectedRulerIds={selection.rulerIds}
+          rulerColors={colors}
+          {showRoutes}
+          {showUncertaintyAreas}
+          {markPlacesToReview}
+          onSelectPlace={showPlace}
+        />
+        <div class="panel"><MapLegend /></div>
+      </div>
+      <aside class="column">
+        <RulerPicker
+          rulers={data.rulers}
+          {selectedRulerIds}
+          rulerColors={colors}
+          onChange={(rulerIds) => (selectedRulerIds = rulerIds)}
+        />
+        <FilterPanels
+          bind:onlyInStromberg
+          bind:onlyDayPrecision
+          bind:showUncertainPlaces
+          bind:showRoutes
+          bind:showUncertaintyAreas
+          bind:markPlacesToReview
+        />
+        <ReviewList {allItems} onSelect={showPlace} />
+        <PlaceDetails content={details} {rulersById} />
+        <CharterList items={selectedItems} {rulersById} onSelect={showCharter} />
+      </aside>
+    </div>
   {/if}
   <p class="note">
     Data: SDHK (Riksarkivet, via Språkbanken, CC BY 4.0) och Strömbergs bok. Kustlinje: Natural Earth (nutida, inte medeltida
@@ -85,5 +137,21 @@
   }
   main {
     padding-top: 0;
+  }
+  /* Laptop: map 2/3 to the left, panels to the right. Phone: one column. */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    }
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 </style>
