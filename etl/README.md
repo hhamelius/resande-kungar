@@ -30,7 +30,7 @@ Filerna hamnar i `data/sdhk/` (ignoreras av git). Källa: [Språkbanken, SDHK](h
 | `dynasty` | Ätter (Sverkerska, Erikska, Folkungaätten …) |
 | `ruler` | Regent/makthavare: roll (`role`, som i källdatan: kung, drottning, jarl …), formell regent (`is_formal_ruler`), ätt, regeringsår (`reign_start`, `reign_end`) |
 | `place` | Unika orter med visningspunkt (`latitude`/`longitude`), platsnivå (`level`: place, parish, hundred, province, unidentified), identifiering (`identification`: certain, probable, guess, unidentified) och osäkerhetsradie `uncertainty_radius_km`. Värdena kommer från `places.csv` |
-| `charter` | Ett brev per rad (SDHK-nummer unikt). Datumintervall `date_from`–`date_to` + `date_precision` (day, month, year, range), ort, hur orten är belagd (`place_evidence`: in_charter, inferred, book_only, missing), säkerhet för ort och koordinat var för sig (high, medium, low, missing) |
+| `charter` | Ett brev per rad (SDHK-nummer unikt). Datumintervall `date_from`–`date_to` + `date_precision` (day, month, year, range), ort, hur orten är belagd (`place_evidence`: in_charter, sdhk_place_field, inferred, book_only, missing), säkerhet för ort och koordinat var för sig (high, medium, low, missing) |
 | `charter_issuer` | Kopplar brev till en eller flera utfärdare (gemensamma brev som Valdemar och Birger jarl blir *ett* brev) |
 | `charter_source` | Källor per brev: SDHK och Strömberg (`status`: yes, no, unknown) och vilken CSV raden kom från |
 | `sdhk_record` | Hela SDHK:s metadata (12 326 brev, utan text) för framtida koppling |
