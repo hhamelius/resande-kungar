@@ -3,10 +3,14 @@ import { DAYS, displayMidpoint } from "./dates";
 import { isPlaceUncertain } from "./placeCertainty";
 import { hasLocation, type PlacedCharter } from "./selection";
 
-/** Charters from the same place this close in time count as one visit. */
+/** Day-dated charters from the same place this close in time count as one visit. */
 export const SAME_VISIT_MAX_GAP_DAYS = 60;
 
-/** One stay at a place: consecutive charters from the same place in display order. */
+/**
+ * One stay at a place: consecutive charters from the same place in display order.
+ * Only charters dated to the day are joined, so that a charter dated to a month or a year
+ * never makes a stay look longer or more exact than the sources say.
+ */
 export interface Visit {
   rulerId: string;
   place: Place;
@@ -32,12 +36,22 @@ export function orderedLocatedCharters(items: PlacedCharter[], rulerId: string):
     .sort((a, b) => displayMidpoint(a.charter.date) - displayMidpoint(b.charter.date));
 }
 
+function belongsToVisit(visit: Visit, item: PlacedCharter, time: number): boolean {
+  const last = visit.charters[visit.charters.length - 1]!;
+  return (
+    visit.place.id === item.place!.id &&
+    last.charter.date.precision === "day" &&
+    item.charter.date.precision === "day" &&
+    time - visit.endTime <= DAYS(SAME_VISIT_MAX_GAP_DAYS)
+  );
+}
+
 export function visits(items: PlacedCharter[], rulerId: string): Visit[] {
   const result: Visit[] = [];
   for (const item of orderedLocatedCharters(items, rulerId)) {
     const time = displayMidpoint(item.charter.date);
     const previous = result[result.length - 1];
-    if (previous && previous.place.id === item.place!.id && time - previous.endTime <= DAYS(SAME_VISIT_MAX_GAP_DAYS)) {
+    if (previous && belongsToVisit(previous, item, time)) {
       previous.charters.push(item);
       previous.endTime = time;
     } else {
