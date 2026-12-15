@@ -9,6 +9,8 @@ export interface PlaceMarker {
   charters: PlacedCharter[];
   /** The least certain of the charters, so that one weak charter is not hidden by firm ones. */
   certainty: PlaceDisplayCertainty;
+  /** The least certain over all rulers' charters at this place, for the place's uncertainty area. */
+  certaintyAtPlace: PlaceDisplayCertainty;
   /** Position among the rulers at the same place, to draw their dots side by side. */
   indexAtPlace: number;
   countAtPlace: number;
@@ -24,7 +26,7 @@ export function placeMarkers(items: PlacedCharter[], selectedRulerIds: ReadonlyS
       const key = `${item.place.id}|${rulerId}`;
       let marker = byKey.get(key);
       if (!marker) {
-        marker = { key, rulerId, place: item.place, charters: [], certainty: "firm", indexAtPlace: 0, countAtPlace: 1 };
+        marker = { key, rulerId, place: item.place, charters: [], certainty: "firm", certaintyAtPlace: "firm", indexAtPlace: 0, countAtPlace: 1 };
         byKey.set(key, marker);
       }
       marker.charters.push(item);
@@ -40,9 +42,11 @@ export function placeMarkers(items: PlacedCharter[], selectedRulerIds: ReadonlyS
     markersByPlace.set(marker.place.id, atPlace);
   }
   for (const atPlace of markersByPlace.values()) {
+    const certaintyAtPlace = leastCertain(atPlace.map((marker) => marker.certainty));
     atPlace.forEach((marker, index) => {
       marker.indexAtPlace = index;
       marker.countAtPlace = atPlace.length;
+      marker.certaintyAtPlace = certaintyAtPlace;
     });
   }
   return markers;
