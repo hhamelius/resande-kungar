@@ -332,7 +332,7 @@ components:
 
     Charter:
       type: object
-      required: [id, sdhkId, date, issuers, place, placeEvidence, placeSourceText, placeCertainty,
+      required: [id, sdhkId, date, issuers, placeId, placeEvidence, placeSourceText, placeCertainty,
                  coordinateCertainty, inStromberg, recipientAndContent, note, sources]
       properties:
         id: { type: integer }
@@ -345,11 +345,13 @@ components:
           minItems: 1
           description: Ids of the issuing rulers. Joint charters have several.
           items: { type: string }
-        place:
-          description: null when the place is unknown.
-          oneOf:
-            - $ref: "#/components/schemas/Place"
-            - type: "null"
+        placeId:
+          type: [integer, "null"]
+          description: |
+            Id of the place, null when the place is unknown. Lists of charters carry each
+            referenced place once in their `places` array; a single charter's place is fetched
+            from `/places/{placeId}`. The place is not embedded, so that large responses do not
+            repeat the same place for every charter.
         placeEvidence: { $ref: "#/components/schemas/PlaceEvidence" }
         placeSourceText:
           type: [string, "null"]
@@ -369,24 +371,32 @@ components:
 
     CharterPage:
       type: object
-      required: [items, total, limit, offset]
+      required: [items, places, total, limit, offset]
       properties:
         items:
           type: array
           items: { $ref: "#/components/schemas/Charter" }
+        places:
+          type: array
+          description: Each place referenced by `items`, once, ordered by id.
+          items: { $ref: "#/components/schemas/Place" }
         total: { type: integer, description: Number of charters matching the filters. }
         limit: { type: integer }
         offset: { type: integer }
 
     Itinerary:
       type: object
-      required: [ruler, stops]
+      required: [ruler, stops, places]
       properties:
         ruler: { $ref: "#/components/schemas/Ruler" }
         stops:
           type: array
           description: The ruler's charters in travel order (see the operation description).
           items: { $ref: "#/components/schemas/Charter" }
+        places:
+          type: array
+          description: Each place referenced by `stops`, once, ordered by id.
+          items: { $ref: "#/components/schemas/Place" }
 
     Problem:
       type: object
