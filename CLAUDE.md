@@ -21,7 +21,7 @@ Detta är projektets viktigaste regel och gäller alla lager (CSV, databas, API,
 
 - De kurerade CSV-filerna i `etl/data/` och `etl/*.csv` är källdata som redigeras för hand. Skript får läsa dem men aldrig skriva om dem.
 - Rådatan från SDHK ligger inte i git. Den hämtas från GitHub-releasen med `etl/hamta_sdhk.sh`. Lägg aldrig in stora rådatafiler eller genererade filer (`*.sqlite`, `karta_data.json`, `resande_kungar.html`) i git.
-- Ny version av rådatan = ny release (`sdhk-ÅÅÅÅ-MM`) med `SHA256SUMS`, och skriptets standardversion uppdateras i en PR.
+- Ny version av rådatan = ny release (`sdhk-ÅÅÅÅ-MM`) med en enda zip-fil `sdhk-ÅÅÅÅ-MM.zip` som innehåller filerna och `SHA256SUMS`, och skriptets standardversion uppdateras i en PR.
 - Huvudkällan (Strömbergs bok) finns bara tryckt. Kolumnen `stromberg_bok` anger om brevet finns i boken.
 
 ## Arbetssätt
