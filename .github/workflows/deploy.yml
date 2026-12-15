@@ -75,9 +75,17 @@ jobs:
 
       - name: The site answers
         run: |
+          answered=false
           for attempt in $(seq 1 30); do
-            if curl --silent --fail "$SITE_URL/api/v1/rulers" -o rulers.json; then break; fi
+            if curl --silent --fail --max-time 10 "$SITE_URL/api/v1/rulers" -o rulers.json; then
+              answered=true
+              break
+            fi
             sleep 2
           done
+          if [ "$answered" != true ]; then
+            echo "::error::$SITE_URL/api/v1/rulers did not answer within a minute"
+            exit 1
+          fi
           jq -e 'type == "array" and length > 0' rulers.json
-          curl --silent --fail "$SITE_URL/" | grep -q '<div id="app"'
+          curl --silent --fail --max-time 10 "$SITE_URL/" | grep -q '<div id="app"'

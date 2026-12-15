@@ -17,13 +17,14 @@ if [[ ! -f .env ]]; then
   exit 1
 fi
 
+# Pull first, so that a tag without images fails here and .env keeps the running version
+IMAGE_TAG="$image_tag" docker compose pull --quiet
 if grep -q '^IMAGE_TAG=' .env; then
   sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$image_tag/" .env
 else
   echo "IMAGE_TAG=$image_tag" >> .env
 fi
 
-docker compose pull --quiet
 docker compose up -d --remove-orphans
 # Exits with etl's exit code. If loading fails, the backend keeps serving the previous data.
 docker compose wait etl
