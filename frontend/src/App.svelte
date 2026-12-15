@@ -19,7 +19,7 @@
 
   onMount(async () => {
     try {
-      const [atlasData, coastlineResponse] = await Promise.all([loadAtlasData(), fetch("/coastline.json")]);
+      const [atlasData, coastlineResponse] = await Promise.all([loadAtlasData(), fetch(import.meta.env.BASE_URL + "coastline.json")]);
       if (!coastlineResponse.ok) throw new Error("Kunde inte läsa kustlinjen.");
       coastline = await coastlineResponse.json();
       data = atlasData;
@@ -44,15 +44,19 @@
   let details = $state<DetailsContent | null>(null);
 
   // Until the time strip exists (#41) the whole period is shown.
-  const selection: Selection = $derived({
-    rulerIds: selectedRulerIds,
-    fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
-    toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
-    onlyInStromberg,
-    onlyDayPrecision,
-    showUncertainPlaces,
-  });
-  const selectedItems = $derived(selectCharters(allItems, selection));
+  const selection: Selection | null = $derived(
+    allItems.length > 0
+      ? {
+          rulerIds: selectedRulerIds,
+          fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
+          toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
+          onlyInStromberg,
+          onlyDayPrecision,
+          showUncertainPlaces,
+        }
+      : null,
+  );
+  const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
   const placeCount = $derived(new Set(locatedItems.map((item) => item.place.id)).size);
 
@@ -79,7 +83,7 @@
 </header>
 
 <main class="band">
-  {#if data && coastline}
+  {#if data && selection && coastline}
     <div class="layout">
       <div class="column">
         <AtlasMap
