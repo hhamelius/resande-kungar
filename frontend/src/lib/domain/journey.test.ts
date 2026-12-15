@@ -31,6 +31,18 @@ describe("visits", () => {
     ]);
   });
 
+  it("never joins a charter that is not dated to the day", () => {
+    const items = withPlaces(
+      [
+        charter({ id: 1, placeId: 1, date: day("1280-06-01") }),
+        charter({ id: 2, placeId: 1, date: { from: "1280-01-01", to: "1280-12-31", precision: "year" } }),
+        charter({ id: 3, placeId: 1, date: day("1280-07-20") }),
+      ],
+      placesById,
+    );
+    expect(visits(items, "magnus_ladulas").map((visit) => visit.charters.map((item) => item.charter.id))).toEqual([[1], [2], [3]]);
+  });
+
   it("only includes the given ruler", () => {
     const items = withPlaces([charter({ issuers: ["birger_jarl"] })], placesById);
     expect(visits(items, "magnus_ladulas")).toEqual([]);

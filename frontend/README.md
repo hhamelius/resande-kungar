@@ -35,3 +35,14 @@ Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch]
 | `npm run check` | Bara typkontroll |
 | `npm test` | Enhetstester med Vitest |
 | `npm run preview` | Visar det byggda resultatet i `dist/` |
+
+## Hur säkerheten visas
+
+Reglerna finns i `src/lib/domain/` och är desamma som i prototypen, uttryckta i kontraktets fält:
+
+- **Osäker ort** (streckad ring, döljs med "Visa gissade orter"): lägesprecision `province` eller `area`, identifiering `guess`, eller brevets `placeCertainty` är `low`. *Antagande:* ett `area` räknas som osäkert oavsett radie, eftersom prototypen visade det som landskap.
+- **Ungefärlig ort** (ofylld ring): socken, härad, trolig identifiering, radie över 2 km eller `coordinateCertainty` under `high`.
+- **Säker ort** (fylld punkt): resten.
+- **Resvägens sträcka** är streckad när något av breven inte är dagdaterat, har osäker ort eller bara är känt till häradet.
+- **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera brevet på tidsaxeln. Den sparas och visas aldrig som datum.
+- **Besök** i uppspelningen: dagdaterade brev från samma ort i följd, högst 60 dagar isär, slås ihop. Brev daterade till månad, år eller intervall blir alltid egna besök, så att en vistelse aldrig ser längre eller mer exakt ut än källorna.
