@@ -66,14 +66,16 @@ public class PlaceRepository {
         }
     }
 
-    /** The given places, each once, ordered by id. Used for the places list of charter responses. */
-    public List<Place> findPlaces(Collection<Integer> placeIds) {
+    /**
+     * The given places, each once, ordered by id, on the caller's connection so that they come from
+     * the same snapshot as the charters that reference them.
+     */
+    static List<Place> findPlaces(Connection connection, Collection<Integer> placeIds) throws SQLException {
         if (placeIds.isEmpty()) {
             return List.of();
         }
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
-                        PLACE_COLUMNS + "WHERE p.place_id = ANY (?) ORDER BY p.place_id")) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                PLACE_COLUMNS + "WHERE p.place_id = ANY (?) ORDER BY p.place_id")) {
             statement.setArray(1, connection.createArrayOf("integer", placeIds.toArray()));
             try (ResultSet resultSet = statement.executeQuery()) {
                 List<Place> places = new ArrayList<>();
@@ -82,8 +84,6 @@ public class PlaceRepository {
                 }
                 return places;
             }
-        } catch (SQLException exception) {
-            throw new DatabaseException("Could not read places", exception);
         }
     }
 

@@ -5,7 +5,6 @@ import io.github.hhamelius.travellingkings.model.CharterFilter;
 import io.github.hhamelius.travellingkings.model.CharterPage;
 import io.github.hhamelius.travellingkings.problem.ResourceNotFoundException;
 import io.github.hhamelius.travellingkings.repository.CharterRepository;
-import io.github.hhamelius.travellingkings.repository.PlaceRepository;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -22,11 +21,8 @@ public class CharterResource {
     static final int MAXIMUM_LIMIT = 1000;
 
     private final CharterRepository charterRepository;
-    private final PlaceRepository placeRepository;
-
-    public CharterResource(CharterRepository charterRepository, PlaceRepository placeRepository) {
+    public CharterResource(CharterRepository charterRepository) {
         this.charterRepository = charterRepository;
-        this.placeRepository = placeRepository;
     }
 
     @GET
@@ -51,8 +47,7 @@ public class CharterResource {
         int pageOffset = QueryParameters.integer("offset", offset, 0, 0, null);
 
         CharterRepository.Page page = charterRepository.listCharters(filter, pageLimit, pageOffset);
-        return new CharterPage(page.charters(), placeRepository.findPlaces(PlaceIds.of(page.charters())),
-                page.total(), pageLimit, pageOffset);
+        return new CharterPage(page.charters(), page.places(), page.total(), pageLimit, pageOffset);
     }
 
     @GET

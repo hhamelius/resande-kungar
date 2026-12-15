@@ -1,12 +1,10 @@
 package io.github.hhamelius.travellingkings.api;
 
-import io.github.hhamelius.travellingkings.model.Charter;
 import io.github.hhamelius.travellingkings.model.Dynasty;
 import io.github.hhamelius.travellingkings.model.Itinerary;
 import io.github.hhamelius.travellingkings.model.Ruler;
 import io.github.hhamelius.travellingkings.problem.ResourceNotFoundException;
 import io.github.hhamelius.travellingkings.repository.CharterRepository;
-import io.github.hhamelius.travellingkings.repository.PlaceRepository;
 import io.github.hhamelius.travellingkings.repository.RulerRepository;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -23,13 +21,9 @@ public class RulerResource {
 
     private final RulerRepository rulerRepository;
     private final CharterRepository charterRepository;
-    private final PlaceRepository placeRepository;
-
-    public RulerResource(RulerRepository rulerRepository, CharterRepository charterRepository,
-            PlaceRepository placeRepository) {
+    public RulerResource(RulerRepository rulerRepository, CharterRepository charterRepository) {
         this.rulerRepository = rulerRepository;
         this.charterRepository = charterRepository;
-        this.placeRepository = placeRepository;
     }
 
     @GET
@@ -58,8 +52,8 @@ public class RulerResource {
         LocalDate toDate = QueryParameters.date("to", to);
         QueryParameters.period(fromDate, toDate);
         Ruler ruler = findRuler(rulerId);
-        List<Charter> stops = charterRepository.listItinerary(ruler.id(), fromDate, toDate);
-        return new Itinerary(ruler, stops, placeRepository.findPlaces(PlaceIds.of(stops)));
+        CharterRepository.ChartersWithPlaces stops = charterRepository.listItinerary(ruler.id(), fromDate, toDate);
+        return new Itinerary(ruler, stops.charters(), stops.places());
     }
 
     private Ruler findRuler(String rulerId) {

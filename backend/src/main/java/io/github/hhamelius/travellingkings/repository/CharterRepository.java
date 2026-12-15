@@ -4,6 +4,7 @@ import io.github.hhamelius.travellingkings.model.Charter;
 import io.github.hhamelius.travellingkings.model.CharterFilter;
 import io.github.hhamelius.travellingkings.model.CharterSource;
 import io.github.hhamelius.travellingkings.model.DateRange;
+import io.github.hhamelius.travellingkings.model.Place;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.sql.Connection;
 import java.sql.Date;
@@ -15,12 +16,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
 /**
  * Reads charters. A list of charters is read with a fixed number of queries regardless of its
- * length: one for the charters, one for their issuers and one for their sources.
+ * length: one for the charters, one each for their issuers, sources and places. All queries for
+ * one response run in the same snapshot of the data.
  */
 @ApplicationScoped
 public class CharterRepository {
@@ -50,7 +55,11 @@ public class CharterRepository {
         this.dataSource = dataSource;
     }
 
-    public record Page(List<Charter> charters, long total) {
+    /** Charters and each place they reference, once, ordered by id. */
+    public record ChartersWithPlaces(List<Charter> charters, List<Place> places) {
+    }
+
+    public record Page(List<Charter> charters, List<Place> places, long total) {
     }
 
     /** One page of charters matching the filter, ordered by date_from, then by id. */
@@ -73,8 +82,9 @@ public class CharterRepository {
             List<Charter> charters = queryCharters(connection,
                     CHARTER_COLUMNS + where + "ORDER BY c.date_from, c.charter_id LIMIT ? OFFSET ?",
                     pageParameters);
+            List<Place> places = PlaceRepository.findPlaces(connection, placeIdsOf(charters));
             connection.commit();
-            return new Page(charters, total);
+            return new Page(charters, places, total);
         } catch (SQLException exception) {
             throw new DatabaseException("Could not list charters", exception);
         }
@@ -95,13 +105,14 @@ public class CharterRepository {
      * A ruler's charters in travel order, optionally limited to those overlapping a period.
      * Charters without a known place are included.
      */
-    public List<Charter> listItinerary(String rulerId, LocalDate from, LocalDate to) {
+    public ChartersWithPlaces listItinerary(String rulerId, LocalDate from, LocalDate to) {
         List<Object> parameters = new ArrayList<>();
         String where = whereClause(new CharterFilter(rulerId, null, from, to, null), parameters);
         try (Connection connection = snapshotConnection()) {
             List<Charter> charters = queryCharters(connection, CHARTER_COLUMNS + where + TRAVEL_ORDER, parameters);
+            List<Place> places = PlaceRepository.findPlaces(connection, placeIdsOf(charters));
             connection.commit();
-            return charters;
+            return new ChartersWithPlaces(charters, places);
         } catch (SQLException exception) {
             throw new DatabaseException("Could not read the itinerary of " + rulerId, exception);
         }
@@ -109,8 +120,8 @@ public class CharterRepository {
 
     /**
      * A connection whose queries all see the same snapshot of the data (REPEATABLE READ), so that
-     * the count, the page, the issuers and the sources agree even if the ETL reloads the data in
-     * between. The pool resets auto-commit and isolation when the connection is returned.
+     * the count, the charters, their issuers, sources and places agree even if the ETL reloads
+     * the data in between. The pool resets auto-commit and isolation when the connection is returned.
      */
     private Connection snapshotConnection() throws SQLException {
         Connection connection = dataSource.getConnection();
@@ -122,6 +133,14 @@ public class CharterRepository {
             connection.close();
             throw exception;
         }
+    }
+
+    /** Each place referenced by the charters, once. */
+    private static TreeSet<Integer> placeIdsOf(List<Charter> charters) {
+        return charters.stream()
+                .map(Charter::placeId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     private static String whereClause(CharterFilter filter, List<Object> parameters) {
