@@ -7,7 +7,8 @@ const stockholm = place({ id: 1, name: "Stockholm" });
 const uppsala = place({ id: 2, name: "Uppsala" });
 const somewhereInTiohärad = place({ id: 3, name: "Påtorp", locationPrecision: "hundred", uncertaintyRadiusKm: 20 });
 const unidentified = place({ id: 4, name: "Okänd", location: null, locationPrecision: "unknown", identification: "unidentified" });
-const placesById = new Map([stockholm, uppsala, somewhereInTiohärad, unidentified].map((p) => [p.id, p]));
+const parish = place({ id: 5, name: "Säby", placeType: "parish", locationPrecision: "parish" });
+const placesById = new Map([stockholm, uppsala, somewhereInTiohärad, unidentified, parish].map((p) => [p.id, p]));
 
 const day = (iso: string) => ({ from: iso, to: iso, precision: "day" as const });
 
@@ -52,7 +53,7 @@ describe("visits", () => {
 });
 
 describe("routeSegments", () => {
-  it("connects consecutive places and marks legs with uncertain date or place as uncertain", () => {
+  it("connects consecutive places and dashes every leg that is not day-dated between firm places", () => {
     const items = withPlaces(
       [
         charter({ id: 1, placeId: 1, date: day("1280-01-01") }),
@@ -60,6 +61,8 @@ describe("routeSegments", () => {
         charter({ id: 3, placeId: 2, date: day("1280-02-01") }),
         charter({ id: 4, placeId: 1, date: { from: "1280-03-01", to: "1280-03-31", precision: "month" } }),
         charter({ id: 5, placeId: 3, date: day("1280-06-01") }),
+        charter({ id: 7, placeId: 2, date: day("1280-07-01") }),
+        charter({ id: 8, placeId: 5, date: day("1280-08-01") }),
       ],
       placesById,
     );
@@ -68,6 +71,8 @@ describe("routeSegments", () => {
       [2, 3, false],
       [3, 4, true],
       [4, 5, true],
+      [5, 7, true],
+      [7, 8, true],
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import type { Place } from "../api/client";
 import { DAYS, displayMidpoint } from "./dates";
-import { isPlaceUncertain } from "./placeCertainty";
+import { placeDisplayCertainty } from "./placeCertainty";
 import { hasLocation, type PlacedCharter } from "./selection";
 
 /** Day-dated charters from the same place this close in time count as one visit. */
@@ -25,7 +25,7 @@ export interface RouteSegment {
   rulerId: string;
   from: PlacedCharter;
   to: PlacedCharter;
-  /** Drawn dashed: a date that is not a day, an uncertain place or a place known only to its hundred. */
+  /** Drawn dashed: a date that is not a day, or a place that is not firm (see placeCertainty.ts). */
   uncertain: boolean;
 }
 
@@ -61,12 +61,9 @@ export function visits(items: PlacedCharter[], rulerId: string): Visit[] {
   return result;
 }
 
+/** A leg is drawn dashed unless both ends are dated to the day at a firm place (Henrik 2026-12-15). */
 function isLegUncertain(item: PlacedCharter): boolean {
-  return (
-    item.charter.date.precision !== "day" ||
-    isPlaceUncertain(item.charter, item.place) ||
-    item.place?.locationPrecision === "hundred"
-  );
+  return item.charter.date.precision !== "day" || placeDisplayCertainty(item.charter, item.place) !== "firm";
 }
 
 export function routeSegments(items: PlacedCharter[], rulerId: string): RouteSegment[] {

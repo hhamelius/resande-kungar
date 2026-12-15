@@ -57,6 +57,6 @@ Reglerna finns i `src/lib/domain/` och är desamma som i prototypen, uttryckta i
 - **Osäker ort** (streckad ring, döljs med "Visa gissade orter"): lägesprecision `province` eller `area`, identifiering `guess`, eller brevets `placeCertainty` är `low`. *Antagande:* ett `area` räknas som osäkert oavsett radie, eftersom prototypen visade det som landskap.
 - **Ungefärlig ort** (ofylld ring): socken, härad, trolig identifiering, radie över 2 km eller `coordinateCertainty` under `high`.
 - **Säker ort** (fylld punkt): resten.
-- **Resvägens sträcka** är streckad när något av breven inte är dagdaterat, har osäker ort eller bara är känt till häradet.
+- **Resvägens sträcka** är streckad när något av breven inte är dagdaterat eller orten inte är säker (alltså även socken, härad och radie över 2 km). Henrik 2026-12-15; prototypen streckade bara osäkra orter och härad.
 - **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera brevet på tidsaxeln. Den sparas och visas aldrig som datum.
 - **Besök** i uppspelningen: dagdaterade brev från samma ort i följd, högst 14 dagar isär, slås ihop (prototypen hade 60 dagar; Henrik: brev 50 dagar isär är olika tillfällen). Brev daterade till månad, år eller intervall blir alltid egna besök, så att en vistelse aldrig ser längre eller mer exakt ut än källorna.
