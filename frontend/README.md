@@ -43,7 +43,9 @@ Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch]
 | `src/lib/api/` | Den typade klienten och typerna från kontraktet |
 | `src/lib/data/` | Läser regenter, brev och orter från API:t |
 | `src/lib/domain/` | Regler utan d3 eller DOM: datum, ortens säkerhet, filter, besök och resvägar |
-| `src/lib/map/` | Kartan (Svelte + d3-geo och d3-zoom) |
+| `src/lib/map/` | Kartan (Svelte + d3-geo och d3-zoom) och teckenförklaringen |
+| `src/lib/panels/` | Sidopanelen: regenter, filter, info om vald ort, brevlistan och orter att se över |
+| `src/lib/time/` | Tidsremsan, tidsreglaget och uppspelningen av resorna |
 | `public/coastline.json` | Kustlinje och sjöar från Natural Earth (nutida), samma som i prototypen |
 
 Kartan ritas med Svelte. d3 används bara för projektion, geografiska former och zoom, så att det som ritas syns direkt i komponentens markup.

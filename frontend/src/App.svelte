@@ -4,7 +4,17 @@
   import { loadAtlasData, type AtlasData } from "./lib/data/loadAtlasData";
   import { rulerColors } from "./lib/domain/colors";
   import { yearOf } from "./lib/domain/dates";
-  import { hasLocation, selectCharters, withPlaces, type PlacedCharter, type Selection } from "./lib/domain/selection";
+  import { combinedVisits } from "./lib/domain/journey";
+  import { periodForRulers, type YearPeriod } from "./lib/domain/period";
+  import { rulersAfterClick } from "./lib/domain/rulerSelection";
+  import {
+    hasLocation,
+    passesSourceFilters,
+    selectCharters,
+    withPlaces,
+    type PlacedCharter,
+    type Selection,
+  } from "./lib/domain/selection";
   import AtlasMap, { type Coastline } from "./lib/map/AtlasMap.svelte";
   import MapLegend from "./lib/map/MapLegend.svelte";
   import CharterList from "./lib/panels/CharterList.svelte";
@@ -12,6 +22,10 @@
   import PlaceDetails, { type DetailsContent } from "./lib/panels/PlaceDetails.svelte";
   import ReviewList from "./lib/panels/ReviewList.svelte";
   import RulerPicker from "./lib/panels/RulerPicker.svelte";
+  import { Playback } from "./lib/time/playback.svelte";
+  import PlaybackCaption from "./lib/time/PlaybackCaption.svelte";
+  import PlaybackLayer from "./lib/time/PlaybackLayer.svelte";
+  import TimePanel from "./lib/time/TimePanel.svelte";
 
   let data = $state<AtlasData | null>(null);
   let coastline = $state<Coastline | null>(null);
@@ -24,6 +38,7 @@
       coastline = await coastlineResponse.json();
       data = atlasData;
       selectedRulerIds = new Set(atlasData.rulers.map((ruler) => ruler.id));
+      period = wholePeriodOf(atlasData);
     } catch (error) {
       loadError = error instanceof Error ? error.message : String(error);
     }
@@ -43,13 +58,24 @@
   let markPlacesToReview = $state(true);
   let details = $state<DetailsContent | null>(null);
 
-  // Until the time strip exists (#41) the whole period is shown.
+  let period = $state<YearPeriod | null>(null);
+  const playback = new Playback();
+
+  /** The years the data covers. */
+  function wholePeriodOf(atlasData: AtlasData): YearPeriod {
+    return {
+      fromYear: Math.min(...atlasData.charters.map((charter) => yearOf(charter.date.from))),
+      toYear: Math.max(...atlasData.charters.map((charter) => yearOf(charter.date.to))),
+    };
+  }
+  const wholePeriod = $derived(data ? wholePeriodOf(data) : null);
+
   const selection: Selection | null = $derived(
-    allItems.length > 0
+    period
       ? {
           rulerIds: selectedRulerIds,
-          fromYear: Math.min(...allItems.map((item) => yearOf(item.charter.date.from))),
-          toYear: Math.max(...allItems.map((item) => yearOf(item.charter.date.to))),
+          fromYear: period.fromYear,
+          toYear: period.toYear,
           onlyInStromberg,
           onlyDayPrecision,
           showUncertainPlaces,
@@ -59,6 +85,30 @@
   const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
   const placeCount = $derived(new Set(locatedItems.map((item) => item.place.id)).size);
+
+  /** Choosing rulers stops a journey being played and shows their reigns, as in the prototype. */
+  function chooseRulers(rulerIds: Set<string>) {
+    playback.stop();
+    selectedRulerIds = rulerIds;
+    if (data && wholePeriod) period = periodForRulers(data.rulers, rulerIds, wholePeriod);
+  }
+
+  /** Plays the selected rulers' journeys. The source filters apply, but not the period. */
+  function playJourneys() {
+    if (!data || !selection) return;
+    const rulerIds = data.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id));
+    const items = allItems.filter((item) => passesSourceFilters(item, selection));
+    void playback.start(combinedVisits(items, rulerIds), rulerIds.length > 1);
+  }
+
+  // Rulers at the same place are drawn side by side while their journeys are played together.
+  const PLAYBACK_RULER_SPACING_PX = 8;
+  const playbackRulerOffsets = $derived.by(() => {
+    const ids = data?.rulers.map((ruler) => ruler.id).filter((id) => selectedRulerIds.has(id)) ?? [];
+    const offsets = new Map<string, number>();
+    if (ids.length > 1) ids.forEach((id, index) => offsets.set(id, (index - (ids.length - 1) / 2) * PLAYBACK_RULER_SPACING_PX));
+    return offsets;
+  });
 
   function showPlace(place: Place, charters: PlacedCharter[]) {
     details = { title: place.name, place, charters };
@@ -83,7 +133,7 @@
 </header>
 
 <main class="band">
-  {#if data && selection && coastline}
+  {#if data && selection && period && wholePeriod && coastline}
     <div class="layout">
       <div class="column">
         <AtlasMap
@@ -96,15 +146,37 @@
           {showUncertaintyAreas}
           {markPlacesToReview}
           onSelectPlace={showPlace}
-        />
-        <div class="panel"><MapLegend /></div>
+          dimmed={playback.isActive}
+        >
+          {#snippet overlay({ project, scale })}
+            <PlaybackLayer lights={playback.lights} {project} {scale} rulerColors={colors} rulerOffsets={playbackRulerOffsets} />
+          {/snippet}
+          <PlaybackCaption {playback} {rulersById} rulerColors={colors} />
+        </AtlasMap>
+        <div class="panel">
+          <TimePanel
+            rulers={data.rulers}
+            {allItems}
+            {selectedItems}
+            {selectedRulerIds}
+            rulerColors={colors}
+            {wholePeriod}
+            {period}
+            {playback}
+            onPeriodChange={(chosen) => (period = chosen)}
+            onRulerRowClick={(rulerId) =>
+              chooseRulers(rulersAfterClick(selectedRulerIds, rulerId, false, data?.rulers.map((ruler) => ruler.id) ?? []))}
+            onPlay={playJourneys}
+          />
+          <MapLegend />
+        </div>
       </div>
       <aside class="column">
         <RulerPicker
           rulers={data.rulers}
           {selectedRulerIds}
           rulerColors={colors}
-          onChange={(rulerIds) => (selectedRulerIds = rulerIds)}
+          onChange={chooseRulers}
         />
         <FilterPanels
           bind:onlyInStromberg

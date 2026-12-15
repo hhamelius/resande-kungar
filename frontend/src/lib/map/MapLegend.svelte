@@ -31,6 +31,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
+    margin-top: 8px;
     font-size: 13px;
     color: var(--muted);
   }

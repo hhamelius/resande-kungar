@@ -80,3 +80,18 @@ export function routeSegments(items: PlacedCharter[], rulerId: string): RouteSeg
   }
   return segments;
 }
+
+/** How long a visit is shown when the journey is played: a fixed time, longer for a long stay. */
+export const VISIT_BASE_MS = 900;
+export const VISIT_MS_PER_DAY_OF_STAY = 15;
+export const VISIT_MAX_MS = 3000;
+
+export function visitDurationMs(visit: Visit): number {
+  const stayDays = (visit.endTime - visit.startTime) / DAYS(1);
+  return Math.min(VISIT_MAX_MS, VISIT_BASE_MS + stayDays * VISIT_MS_PER_DAY_OF_STAY);
+}
+
+/** The visits of several rulers in one sequence, by display midpoint. */
+export function combinedVisits(items: PlacedCharter[], rulerIds: readonly string[]): Visit[] {
+  return rulerIds.flatMap((rulerId) => visits(items, rulerId)).sort((a, b) => a.startTime - b.startTime);
+}

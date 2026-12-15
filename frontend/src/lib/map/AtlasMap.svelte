@@ -3,6 +3,7 @@
   import { select } from "d3-selection";
   import { zoom, zoomIdentity, type ZoomTransform } from "d3-zoom";
   import type { MultiPoint, MultiPolygon } from "geojson";
+  import type { Snippet } from "svelte";
   import type { Place } from "../api/client";
   import { routeSegments, type RouteSegment } from "../domain/journey";
   import { shortPlaceName } from "../domain/placeCertainty";
@@ -26,6 +27,12 @@
     showUncertaintyAreas: boolean;
     markPlacesToReview: boolean;
     onSelectPlace?: (place: Place, charters: PlacedCharter[]) => void;
+    /** Fades the ordinary layers, e.g. while a journey is played on top of them. */
+    dimmed?: boolean;
+    /** Extra SVG drawn on top of the map, in map coordinates. */
+    overlay?: Snippet<[{ project: (place: PlaceMarker["place"]) => [number, number]; scale: number }]>;
+    /** HTML laid over the map, e.g. a caption. */
+    children?: Snippet;
   }
 
   let {
@@ -38,6 +45,9 @@
     showUncertaintyAreas,
     markPlacesToReview,
     onSelectPlace,
+    dimmed = false,
+    overlay,
+    children,
   }: Props = $props();
 
   let width = $state(0);
@@ -118,7 +128,7 @@
       <path d={path(coastline.land)} fill="var(--land)" stroke="var(--coast)" stroke-width="0.8" vector-effect="non-scaling-stroke" />
       <path d={path(coastline.lakes)} fill="var(--lake)" stroke="var(--coast)" stroke-width="0.5" vector-effect="non-scaling-stroke" />
 
-      <g>
+      <g class="layer" opacity={dimmed ? 0.35 : 1}>
         {#each areas as marker (marker.place.id)}
           <!-- The radius belongs to the place, so a place shared by several rulers gets a neutral colour. -->
           {@const color = marker.countAtPlace > 1 ? "var(--muted)" : rulerColors.get(marker.rulerId)}
@@ -134,7 +144,7 @@
         {/each}
       </g>
 
-      <g>
+      <g class="layer" opacity={dimmed ? 0.1 : 1}>
         {#each routes as segment (`${segment.rulerId}|${segment.from.charter.id}|${segment.to.charter.id}`)}
           <path
             d={routePath(segment)}
@@ -148,7 +158,7 @@
         {/each}
       </g>
 
-      <g>
+      <g class="layer" opacity={dimmed ? 0.25 : 1}>
         {#each orderedMarkers as marker (marker.key)}
           {@const color = rulerColors.get(marker.rulerId)}
           <g
@@ -184,8 +194,11 @@
           </g>
         {/each}
       </g>
+
+      {@render overlay?.({ project, scale })}
     </g>
   </svg>
+  {@render children?.()}
 </div>
 
 <style>
@@ -207,6 +220,9 @@
   }
   .marker {
     cursor: pointer;
+  }
+  .layer {
+    transition: opacity 1s;
   }
   .marker:focus-visible {
     outline: none;
