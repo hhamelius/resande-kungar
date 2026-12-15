@@ -13,14 +13,10 @@ on:
       - "etl/**"
       - "api/openapi.yaml"
       - ".github/workflows/images.yml"
+  # Every commit on main gets images, so that every sha can be used as IMAGE_TAG (the cache makes
+  # an unchanged image cheap to rebuild)
   push:
     branches: [main]
-    paths:
-      - "backend/**"
-      - "frontend/**"
-      - "etl/**"
-      - "api/openapi.yaml"
-      - ".github/workflows/images.yml"
   workflow_dispatch:
 
 concurrency:
