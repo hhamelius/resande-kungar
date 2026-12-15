@@ -384,9 +384,10 @@ components:
           description: |
             How sure the place's display point is, i.e. whether the coordinate really marks the
             place. Independent of `placeCertainty`: a charter can be firmly dated "at Öninge"
-            while Öninge itself is only a guess on the map. When the coordinate comes from the
-            curated list of places, this follows the place's `identification` (certain → high,
-            probable → medium, guess → low). `missing` when there is no coordinate.
+            while Öninge itself is only a guess on the map. When the charter's own source row has
+            no coordinate and the point comes from the curated list of places, this follows the
+            place's `identification` (certain → high, probable → medium, guess → low); a
+            certainty given in the source row is kept. `missing` when there is no coordinate.
         inStromberg:
           $ref: "#/components/schemas/SourceStatus"
           description: |
