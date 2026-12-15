@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeSegments, visits } from "./journey";
+import { combinedVisits, routeSegments, visitDurationMs, visits } from "./journey";
 import { withPlaces } from "./selection";
 import { charter, place } from "./testFixtures";
 
@@ -73,6 +73,41 @@ describe("routeSegments", () => {
       [4, 5, true],
       [5, 7, true],
       [7, 8, true],
+    ]);
+  });
+});
+
+describe("visitDurationMs", () => {
+  it("is longer for a long stay but has a ceiling", () => {
+    const items = withPlaces(
+      [
+        charter({ id: 1, placeId: 1, date: day("1280-01-01") }),
+        charter({ id: 2, placeId: 1, date: day("1280-01-11") }),
+        charter({ id: 3, placeId: 2, date: day("1280-06-01") }),
+      ],
+      placesById,
+    );
+    const [long, short] = visits(items, "magnus_ladulas");
+    expect(visitDurationMs(long!)).toBe(900 + 10 * 15);
+    expect(visitDurationMs(short!)).toBe(900);
+    expect(visitDurationMs({ ...long!, endTime: long!.startTime + 365 * 86_400_000 })).toBe(3000);
+  });
+});
+
+describe("combinedVisits", () => {
+  it("interleaves the rulers' visits in time order", () => {
+    const items = withPlaces(
+      [
+        charter({ id: 1, placeId: 1, date: day("1280-01-01"), issuers: ["magnus_ladulas"] }),
+        charter({ id: 2, placeId: 2, date: day("1280-02-01"), issuers: ["birger_jarl"] }),
+        charter({ id: 3, placeId: 2, date: day("1280-03-01"), issuers: ["magnus_ladulas"] }),
+      ],
+      placesById,
+    );
+    expect(combinedVisits(items, ["magnus_ladulas", "birger_jarl"]).map((visit) => [visit.rulerId, visit.place.name])).toEqual([
+      ["magnus_ladulas", "Stockholm"],
+      ["birger_jarl", "Uppsala"],
+      ["magnus_ladulas", "Uppsala"],
     ]);
   });
 });

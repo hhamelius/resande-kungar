@@ -24,7 +24,7 @@ Data lagras aldrig mer exakt än källan medger. Datum lagras som intervall med 
 | `api/` | API-kontraktet (OpenAPI), gränsen mellan backend och frontend | Steg 4 |
 | `db/` | Postgres-schema som Flyway-migreringar, Docker Compose för lokal databas | Fungerar |
 | `backend/` | Java-backend i Quarkus med läsande API enligt kontraktet | Fungerar, se `backend/README.md` |
-| `frontend/` | Svelte + TypeScript, portad karta | Steg 6 pågår, se `frontend/README.md` |
+| `frontend/` | Svelte + TypeScript, kartan portad från prototypen | Fungerar, se `frontend/README.md` |
 | `deploy/` | Docker Compose + Caddy för Hetzner-servern | Steg 8 |
 
 Kom igång med prototypen:
@@ -42,7 +42,7 @@ Projektet används också för att pröva en AI-stödd utvecklingspipeline. Arbe
 3. **Databas: SQLite till Postgres.** Migreringar (Flyway), Postgres lokalt i Docker Compose, ETL laddar in data. *(klart, se `db/README.md`)* PostGIS väntar till en senare iteration.
 4. **API-kontrakt (OpenAPI).** Regenter, brev, orter och resvägar. Gränsen mellan backend och frontend. *(klart, se `api/README.md`)*
 5. **Backend i Java** (Quarkus) som implementerar kontraktet, med kontraktstester mot en riktig Postgres. *(klart, se `backend/README.md`)*
-6. **Frontend** i Svelte + TypeScript; d3-kartan portas.
+6. **Frontend** i Svelte + TypeScript; d3-kartan portas. *(klart, se `frontend/README.md`)*
 7. **CI.** GitHub Actions bygger och testar och publicerar Docker-images till GHCR.
 8. **Deploy till Hetzner** med Docker Compose + Caddy, via SSH vid merge till `main`. Ett första skelett kan gå ut redan efter steg 3–4.
 9. **Agenter.** En agent för backend och databas, en för frontend, med issues som arbetskö. Startas en i taget så att kostnaden kan följas.

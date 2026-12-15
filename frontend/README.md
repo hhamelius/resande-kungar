@@ -43,8 +43,9 @@ Anropen görs med den typade klienten i `src/lib/api/client.ts` ([openapi-fetch]
 | `src/lib/api/` | Den typade klienten och typerna från kontraktet |
 | `src/lib/data/` | Läser regenter, brev och orter från API:t |
 | `src/lib/domain/` | Regler utan d3 eller DOM: datum, ortens säkerhet, filter, besök och resvägar |
-| `src/lib/map/` | Kartan (Svelte + d3-geo och d3-zoom) |
-| `src/lib/panels/` | Sidopanelerna: regentväljare, filter, ortsinformation, brevlista och granskningslista |
+| `src/lib/map/` | Kartan (Svelte + d3-geo och d3-zoom) och teckenförklaringen |
+| `src/lib/panels/` | Sidopanelen: regenter, filter, info om vald ort, brevlistan och orter att se över |
+| `src/lib/time/` | Tidsremsan, tidsreglaget och uppspelningen av resorna |
 | `public/coastline.json` | Kustlinje och sjöar från Natural Earth (nutida), samma som i prototypen |
 
 Kartan ritas med Svelte. d3 används bara för projektion, geografiska former och zoom, så att det som ritas syns direkt i komponentens markup.
@@ -57,5 +58,9 @@ Reglerna finns i `src/lib/domain/` och är desamma som i prototypen, uttryckta i
 - **Ungefärlig ort** (ofylld ring): socken, härad, trolig identifiering, radie över 2 km eller saknad radie, eller `coordinateCertainty` under `high`.
 - **Säker ort** (fylld punkt): resten.
 - **Resvägens sträcka** är streckad när något av breven inte är dagdaterat eller orten inte är säker (alltså även socken, härad och radie över 2 km). Henrik 2026-12-15; prototypen streckade bara osäkra orter och härad.
-- **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera brevet på tidsaxeln. Den sparas och visas aldrig som datum.
+- **Mittpunkten** av ett datumintervall räknas fram bara för att ordna resvägen och placera spelhuvudet. Den sparas och visas aldrig som datum.
+- **Tidsremsan** ritar ett dagdaterat brev som ett streck och andra brev som en ruta över hela intervallet (prototypen ritade alla vid mittpunkten).
+- **Uppspelningen** visar varje besök en stund som växer med vistelsens längd (`visitDurationMs` i `journey.ts`), och spelhuvudet glider mellan besökets första och sista mittpunkt. Båda är bara visning.
+- Ligger de valda regenternas regeringstid helt utanför datats år visas **hela perioden**.
+- **Perioden** när regenter väljs är deras regeringstid med ett års marginal åt båda hållen (som i prototypen). Är början eller slutet okänt för någon vald regent lämnas perioden öppen åt det hållet.
 - **Besök** i uppspelningen: dagdaterade brev från samma ort i följd, högst 14 dagar isär, slås ihop (prototypen hade 60 dagar; Henrik: brev 50 dagar isär är olika tillfällen). Brev daterade till månad, år eller intervall blir alltid egna besök, så att en vistelse aldrig ser längre eller mer exakt ut än källorna.
