@@ -79,6 +79,12 @@
         }
       : null,
   );
+
+  // The details panel shows charters from the selection it was opened in, so it is closed when the selection changes.
+  $effect.pre(() => {
+    void selection;
+    details = null;
+  });
   const selectedItems = $derived(selection ? selectCharters(allItems, selection) : []);
   const locatedItems = $derived(selectedItems.filter(hasLocation));
   const placeCount = $derived(new Set(locatedItems.map((item) => item.place.id)).size);
